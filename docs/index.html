@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PSB 助手 · 下载最新版</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --ink: #0f1b2d;
+      --sub: #54647a;
+      --line: #e2e8f0;
+      --blue: #1d5fd6;
+      --blue-hover: #174fb3;
+      --soft: #ebf2ff;
+      --warn-bg: #fff5e6;
+      --warn-ink: #8a5300;
+      --warn-line: #f3d29b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1724;
+        --surface: #182334;
+        --ink: #eef4fc;
+        --sub: #a2b3c9;
+        --line: #2a394f;
+        --blue: #4f8dff;
+        --blue-hover: #3b7be8;
+        --soft: #1f3352;
+        --warn-bg: #3b2a12;
+        --warn-ink: #f7c978;
+        --warn-line: #6b4c1d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 36px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .lang-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 26px 22px 24px;
+      box-shadow: 0 8px 30px rgba(15, 27, 45, 0.06);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 23px;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+    .desc {
+      margin: 0 0 18px;
+      color: var(--sub);
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .wx-banner {
+      display: none;
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-line);
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+    .wx-banner.show { display: block; }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 15.5px;
+      font-weight: 650;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .notes {
+      margin-top: 20px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: var(--bg);
+    }
+    .notes h2 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .notes p {
+      margin: 0;
+      color: var(--sub);
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+    .steps {
+      margin: 18px 0 0;
+      padding-left: 18px;
+      color: var(--sub);
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+    .foot {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--sub);
+    }
+    .foot a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <button type="button" class="lang-btn" id="lang-toggle">English</button>
+    </div>
+
+    <main class="card">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+            <path d="M22 10v6"/>
+            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="title">PSB 助手</h1>
+          <span class="pill" id="meta-pill">V0.4.10 · Android</span>
+        </div>
+      </div>
+
+      <p class="desc" id="desc"></p>
+      <div class="wx-banner" id="wx-banner"></div>
+
+      <a class="btn btn-primary" id="btn-primary" href="https://rgkjdnyvkpcrylaqfjgl.supabase.co/storage/v1/object/public/releases/PSB-Assistant-latest.apk" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span id="btn-primary-text">下载最新版 APK</span>
+      </a>
+
+      <a class="btn btn-secondary" id="btn-github" href="https://github.com/hnq2006422/psb-study-helper/releases/latest" target="_blank" rel="noopener">
+        <span id="btn-github-text">GitHub 备用下载</span>
+      </a>
+
+      <section class="notes">
+        <h2 id="notes-title">更新内容</h2>
+        <p id="notes-body"></p>
+      </section>
+
+      <ol class="steps" id="steps-list"></ol>
+    </main>
+
+    <footer class="foot">
+      <a href="https://github.com/hnq2006422/psb-study-helper" target="_blank" rel="noopener" id="repo-link">GitHub 开源仓库</a>
+      <div id="disclaimer"></div>
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_ORIGIN = 'https://rgkjdnyvkpcrylaqfjgl.supabase.co';
+    const LATEST_JSON = SUPABASE_ORIGIN + '/storage/v1/object/public/releases/latest.json';
+    const DEFAULT_APK = SUPABASE_ORIGIN + '/storage/v1/object/public/releases/PSB-Assistant-latest.apk';
+
+    const state = {
+      lang: /^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en',
+      release: {
+        latestVersion: '0.4.10',
+        apkUrl: DEFAULT_APK,
+        fileSizeBytes: 0,
+        publishedAt: '',
+        notesZh: '改用专属下载引导页更新，不再因浏览器残留下载标签页反复弹出 APK 安装提示。',
+        notesEn: 'Updates now open this dedicated download page so browser tabs never repeatedly re-trigger APK install prompts.'
+      }
+    };
+
+    const copy = {
+      zh: {
+        pageTitle: 'PSB 助手 · 下载最新版',
+        toggle: 'English',
+        title: 'PSB 助手',
+        desc: '面向新加坡 PSB Academy 与 UON 学生的免费、无广告双语校园工具（同一个安装包内已自带中文与英文切换）。',
+        wx: '检测到你在微信内打开：请点击右上角「...」，选择「在浏览器打开」，然后再点下方按钮下载安装。',
+        primary: '下载最新版 APK',
+        github: 'GitHub 备用下载',
+        notesTitle: '更新内容',
+        steps: [
+          '点击上方蓝色按钮下载安卓安装包（APK）。',
+          '下载完成后点开通知栏中的安装包，按提示覆盖安装即可。',
+          '原有日历任务、餐厅收藏与中英文偏好都会自动保留。'
+        ],
+        repo: 'GitHub 开源仓库',
+        disclaimer: '独立开源工具，非学校官方应用。'
+      },
+      en: {
+        pageTitle: 'PSB Helper · Download Latest',
+        toggle: '简体中文',
+        title: 'PSB Helper',
+        desc: 'Free, ad-free bilingual Android companion for PSB Academy & UON Singapore students. Both Chinese and English are built into the same APK.',
+        wx: 'Opened inside WeChat: tap "..." in the top-right corner and choose "Open in Browser", then tap the download button below.',
+        primary: 'Download Latest APK',
+        github: 'GitHub Mirror',
+        notesTitle: "What's New",
+        steps: [
+          'Tap the blue button above to download the Android APK.',
+          'Open the finished download notification and install over the previous version.',
+          'Your calendar tasks, favorites, and language setting are kept.'
+        ],
+        repo: 'GitHub Repository',
+        disclaimer: 'Independent open-source project, not an official university app.'
+      }
+    };
+
+    function formatSize(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      return bytes < 1024 * 1024
+        ? Math.max(1, Math.round(bytes / 1024)) + ' KB'
+        : (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function safeApkUrl(raw) {
+      try {
+        const u = new URL(String(raw || ''));
+        if (
+          u.protocol === 'https:' &&
+          u.origin === SUPABASE_ORIGIN &&
+          !u.username &&
+          !u.password &&
+          u.pathname.startsWith('/storage/v1/object/public/releases/') &&
+          u.pathname.toLowerCase().endsWith('.apk')
+        ) {
+          return u.href;
+        }
+      } catch {}
+      return DEFAULT_APK;
+    }
+
+    function render() {
+      const t = copy[state.lang];
+      const r = state.release;
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = t.pageTitle;
+      document.getElementById('lang-toggle').textContent = t.toggle;
+      document.getElementById('title').textContent = t.title;
+      document.getElementById('desc').textContent = t.desc;
+
+      const size = formatSize(r.fileSizeBytes);
+      const pillParts = ['V' + r.latestVersion, 'Android'];
+      if (size) pillParts.push(size);
+      document.getElementById('meta-pill').textContent = pillParts.join(' · ');
+
+      const wx = document.getElementById('wx-banner');
+      wx.textContent = t.wx;
+      wx.classList.toggle('show', /MicroMessenger/i.test(navigator.userAgent || ''));
+
+      document.getElementById('btn-primary').href = safeApkUrl(r.apkUrl);
+      document.getElementById('btn-primary-text').textContent = t.primary + ' (V' + r.latestVersion + ')';
+      document.getElementById('btn-github-text').textContent = t.github;
+      document.getElementById('notes-title').textContent = t.notesTitle;
+      document.getElementById('notes-body').textContent =
+        state.lang === 'zh' ? (r.notesZh || r.notesEn || '') : (r.notesEn || r.notesZh || '');
+
+      const list = document.getElementById('steps-list');
+      list.innerHTML = '';
+      t.steps.forEach((s) => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        list.appendChild(li);
+      });
+
+      document.getElementById('repo-link').textContent = t.repo;
+      document.getElementById('disclaimer').textContent = t.disclaimer;
+    }
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      render();
+    });
+
+    render();
+
+    fetch(LATEST_JSON + '?t=' + Date.now(), { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || typeof data.latestVersion !== 'string') return;
+        if (!/^\d+\.\d+\.\d+$/.test(data.latestVersion)) return;
+        state.release = {
+          latestVersion: data.latestVersion,
+          apkUrl: safeApkUrl(data.apkUrl),
+          fileSizeBytes: Number(data.fileSizeBytes) || 0,
+          publishedAt: String(data.publishedAt || ''),
+          notesZh: String(data.notesZh || ''),
+          notesEn: String(data.notesEn || '')
+        };
+        render();
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

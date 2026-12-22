@@ -90,7 +90,7 @@ PREVIEW_SHELL_HTML = """<!doctype html>
 </head>
 <body>
   <div class="bar">
-    <span class="badge">本地预览 V0.4.9</span>
+    <span class="badge">本地预览 V0.4.10</span>
     <button class="btn" id="mode-local" type="button" onclick="setMode('local')">本地爬虫全量（含置顶）</button>
     <button class="btn" id="mode-cloud" type="button" onclick="setMode('cloud')">线上 Supabase 原数据</button>
     <button class="btn" type="button" onclick="reloadFrame()">刷新界面</button>

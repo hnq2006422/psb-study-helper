@@ -279,8 +279,8 @@ function renderUpdatesPage(){
    return '<div class="article card update-card"><span class="update-badge newer">'+L('发现新版本','Update Available')+'</span><h2>V'+escapeHTML(rel.latestVersion)+'</h2>'+
     '<p class="update-meta">'+L('当前 ','Current ')+cur+(meta?' · '+meta:'')+'</p>'+
     (notes?'<div class="update-notes"><h3>'+L('更新内容','What\'s New')+'</h3><p>'+notes+'</p></div>':'')+
-    '<div class="update-actions">'+btn('update:download',icon('ExternalLink',17)+L('下载并安装新版','Download Update'),'action')+checkBtn+'</div>'+
-    '<p class="update-tip">'+L('点击后将在手机浏览器中下载新安装包，下载完点击即可覆盖升级（保留日历任务与收藏）。','Opens the APK download in your browser. Tap the downloaded file to upgrade while keeping your tasks and favorites.')+'</p></div>'
+    '<div class="update-actions">'+btn('update:download',icon('ExternalLink',17)+L('前往下载页更新','Open Download Page'),'action')+checkBtn+'</div>'+
+    '<p class="update-tip">'+L('将在浏览器打开「PSB 助手」下载页，手动点击按钮下载安装（不会因残留标签页反复弹窗，保留日历任务与收藏）。','Opens the PSB Helper download page in your browser. Tap the button there to install safely while keeping your tasks and favorites.')+'</p></div>'
   }
   return '<div class="article card update-card"><span class="update-badge ok">'+icon('Check',15)+L('已是最新版本','Up to Date')+'</span><h2>'+L('当前版本 ','Current Version ')+cur+'</h2>'+
    (meta?'<p class="update-meta">'+L('云端发布于 ','Released ')+escapeHTML(date)+(size?' · '+size:'')+'</p>':'')+
@@ -295,8 +295,8 @@ function shareVersion(){
 function shareMessage(){
  const v='V'+shareVersion()
  return isEn()
-  ? 'PSB Helper '+v+'\nFree bilingual Android companion for PSB Academy & UON Singapore students — timetables, attendance check-in, task calendar, school portals, campus guides & auto-synced official notices.\n\nDownload latest APK (Android):\n'+LATEST_APK_URL+'\n\nGitHub (Open Source):\n'+GITHUB_URL+'\n\nTip: If opened inside WeChat, tap "..." and choose "Open in Browser" to download.'
-  : 'PSB 助手 '+v+'\n面向新加坡 PSB 与 UON 学生的免费双语工具，支持课表查询、考勤签到、任务日历、校历、学校系统、校园生活与双校官网公告自动同步。\n\n安卓最新版下载（链接长期有效）：\n'+LATEST_APK_URL+'\n\nGitHub 开源地址：\n'+GITHUB_URL+'\n\n提示：微信内如无法直接下载，请点击右上角「在浏览器打开」后安装。'
+  ? 'PSB Helper '+v+'\nFree bilingual Android companion for PSB Academy & UON Singapore students — timetables, attendance check-in, task calendar, school portals, campus guides & auto-synced official notices.\n\nDownload Page (always latest):\n'+DOWNLOAD_PAGE_URL+'\n\nGitHub (Open Source):\n'+GITHUB_URL+'\n\nTip: If opened inside WeChat, tap "..." and choose "Open in Browser" to download.'
+  : 'PSB 助手 '+v+'\n面向新加坡 PSB 与 UON 学生的免费双语工具，支持课表查询、考勤签到、任务日历、校历、学校系统、校园生活与双校官网公告自动同步。\n\n最新版下载页（长期有效）：\n'+DOWNLOAD_PAGE_URL+'\n\nGitHub 开源地址：\n'+GITHUB_URL+'\n\n提示：微信内如无法直接下载，请点击右上角「在浏览器打开」后安装。'
 }
 function copyText(text,okMsg){
  const fallback=()=>{
@@ -319,12 +319,12 @@ function copyText(text,okMsg){
 function showShareSheet(){
  const msg=shareMessage()
  sheet(L('分享应用','Share App'),
-  '<p class="share-note">'+L('此链接永远指向最新版安卓安装包，发到微信群也不会过期。','This permanent link always downloads the latest Android APK — safe to pin in group chats.')+'</p>'+
+  '<p class="share-note">'+L('点击会打开「PSB 助手」专属下载页，发到微信群长期有效，不会卡住浏览器标签页。','Shares the dedicated PSB Helper download page — safe to pin in group chats.')+'</p>'+
   '<textarea id="share-preview" class="share-preview" readonly rows="10" aria-label="'+L('分享文案','Share message')+'">'+escapeHTML(msg)+'</textarea>'+
   '<div class="update-actions">'+
   btn('share:all',icon('Share2',17)+L('复制文案和链接','Copy Message & Link'),'action')+
   btn('share:link',icon('ExternalLink',17)+L('仅复制下载链接','Copy Download Link'),'cancel')+
-  btn('share:open',icon('ArrowUpRight',17)+L('在浏览器打开下载','Open Download Link'),'cancel')+
+  btn('share:open',icon('ArrowUpRight',17)+L('打开下载页','Open Download Page'),'cancel')+
   '</div>')
 }
 function settingsPage(key){
@@ -452,12 +452,12 @@ app.onclick=event=>{
    break
   case 'share':
    if(id==='all')copyText(shareMessage(),L('已复制文案和链接，去微信粘贴发给同学即可','Copied message & link — ready to paste'))
-   else if(id==='link')copyText(LATEST_APK_URL,L('已复制最新版下载链接','Copied latest APK download link'))
-   else if(id==='open')Phone.open(LATEST_APK_URL)
+   else if(id==='link')copyText(DOWNLOAD_PAGE_URL,L('已复制下载页链接','Copied download page link'))
+   else if(id==='open')Phone.open(DOWNLOAD_PAGE_URL)
    break
   case 'update':
    if(id==='check')checkAppUpdate(false)
-   else if(id==='download'&&latestRelease)Phone.open(latestRelease.apkUrl)
+   else if(id==='download')Phone.open((latestRelease&&latestRelease.downloadPageUrl)||DOWNLOAD_PAGE_URL)
    break
   case 'clean':goBack();Phone.clearCache();break
   case 'add':photoData='';push(action);break

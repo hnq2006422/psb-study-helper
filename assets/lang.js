@@ -1,9 +1,10 @@
 'use strict'
 
-const APP_VERSION='0.4.9'
-const APP_VERSION_CODE=21
+const APP_VERSION='0.4.10'
+const APP_VERSION_CODE=22
 const LATEST_APK_URL='https://rgkjdnyvkpcrylaqfjgl.supabase.co/storage/v1/object/public/releases/PSB-Assistant-latest.apk'
 const GITHUB_URL='https://github.com/hnq2006422/psb-study-helper'
+const DOWNLOAD_PAGE_URL='https://hnq2006422.github.io/psb-study-helper/'
 const isEn=()=>typeof state!=='undefined'&&state.lang==='en'
 const L=(zh,en)=>isEn()?en:zh
 

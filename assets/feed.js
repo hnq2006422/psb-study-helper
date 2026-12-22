@@ -12,6 +12,17 @@ function compareVersions(a,b){
  for(let i=0;i<3;i++){if(pa[i]!==pb[i])return pa[i]-pb[i]}
  return 0
 }
+function safeDownloadPage(url){
+ if(!url)return DOWNLOAD_PAGE_URL
+ try{
+  const u=new URL(String(url))
+  if(u.protocol==='https:'&&!u.username&&!u.password&&
+    ((u.origin==='https://hnq2006422.github.io'&&u.pathname.startsWith('/psb-study-helper/'))||
+     (u.origin==='https://github.com'&&u.pathname.startsWith('/hnq2006422/psb-study-helper/releases/'))))
+   return u.href
+ }catch{}
+ return DOWNLOAD_PAGE_URL
+}
 function validateRelease(raw){
  if(!raw||typeof raw!=='object')throw Error('release')
  const ver=String(raw.latestVersion||raw.version||'').trim().replace(/^[vV]/,'')
@@ -24,6 +35,7 @@ function validateRelease(raw){
   latestVersion:ver,
   versionCode:Number.isInteger(raw.versionCode)?raw.versionCode:0,
   apkUrl:link.href,
+  downloadPageUrl:safeDownloadPage(raw.downloadPageUrl),
   fileSizeBytes:Number(raw.fileSizeBytes)>0?Number(raw.fileSizeBytes):0,
   publishedAt:String(raw.publishedAt||''),
   notesZh:String(raw.notesZh||''),

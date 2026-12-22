@@ -88,6 +88,7 @@ def upload_object(supabase_url: str, secret_key: str, object_path: str, data: by
 
 
 LATEST_OBJECT_NAME = "PSB-Assistant-latest.apk"
+DEFAULT_DOWNLOAD_PAGE = "https://hnq2006422.github.io/psb-study-helper/"
 TABLE_NAME = "psb_member_news"
 RELEASE_ROW_ID = "app-release"
 
@@ -182,6 +183,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--notes-zh", default="", help="Chinese release notes.")
     p.add_argument("--notes-en", default="", help="English release notes.")
     p.add_argument("--object-name", default=None, help="Optional APK filename in bucket (defaults to local filename).")
+    p.add_argument("--download-page", default=DEFAULT_DOWNLOAD_PAGE, help="HTML download page URL opened by the app.")
     return p.parse_args()
 
 
@@ -213,6 +215,7 @@ def main() -> int:
         "versionCode": args.version_code,
         "apkUrl": apk_url,
         "latestApkUrl": latest_apk_url,
+        "downloadPageUrl": args.download_page,
         "fileSizeBytes": len(apk_bytes),
         "publishedAt": published_at,
         "notesZh": args.notes_zh,
