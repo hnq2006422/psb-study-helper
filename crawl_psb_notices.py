@@ -161,7 +161,7 @@ def clean_markdown(raw_markdown: str, *, trim_to_heading: bool = False) -> str:
         start_idx = 0
         for i, line in enumerate(lines):
             stripped = line.strip()
-            if stripped.startswith("# ") or stripped.lower().startswith("**posted on:**"):
+            if re.match(r"^(?:\*\s+)?#\s+", stripped) or stripped.lower().startswith("**posted on:**"):
                 start_idx = i
                 break
         if start_idx > 0:

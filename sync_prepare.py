@@ -1319,7 +1319,7 @@ def extract_article_body(raw_markdown: str, title: str = "", limit: int = 3800) 
     h1_indices = [
         i
         for i, line in enumerate(raw_lines)
-        if line.strip().startswith("# ") or line.strip().lower().startswith("**posted on:**")
+        if re.match(r"^(?:\*\s+)?#\s+", line.strip()) or line.strip().lower().startswith("**posted on:**")
     ]
     if h1_indices:
         best = h1_indices[0]
