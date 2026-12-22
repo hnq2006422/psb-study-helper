@@ -1,0 +1,109 @@
+{
+  "description": "PSB / UON 官网分校分栏目规则配置（爬虫直接照抄官网所属板块/路径，AI 只做翻译与总结）",
+  "active_schools": [
+    "psb"
+  ],
+  "schools": {
+    "psb": {
+      "display_name": "PSB 官网",
+      "sections": {
+        "1": "官方公告板",
+        "2": "学生资源",
+        "3": "校园生活"
+      },
+      "homepage_banner": "https://www.psb-academy.edu.sg/",
+      "newsroom": "https://www.psb-academy.edu.sg/virtual-notice-board/newsroom",
+      "events": "https://www.psb-academy.edu.sg/virtual-notice-board/events",
+      "highlights": "https://www.psb-academy.edu.sg/virtual-notice-board/highlights",
+      "campus_faq": "https://www.psb-academy.edu.sg/new-campuses-faq",
+      "sitemap_url": "https://www.psb-academy.edu.sg/sitemap.xml",
+      "hub_urls": [
+        "https://www.psb-academy.edu.sg/student-resources",
+        "https://www.psb-academy.edu.sg/campus-life"
+      ],
+      "campus_life_url_prefixes": [
+        "/campus-life",
+        "/break-the-ice",
+        "/campus-club-fair",
+        "/leadership-development",
+        "/global-awareness-and-networking",
+        "/campus-mobility-programme"
+      ],
+      "sitemap_include_prefixes": [
+        "/student-resources",
+        "/campus-life",
+        "/about-psb-academy/faq",
+        "/visit-us/campus-locations",
+        "/contact-hours",
+        "/scholarship-application",
+        "/course-funding-support",
+        "/campus-mobility-programme",
+        "/online-bill-payment",
+        "/break-the-ice",
+        "/campus-club-fair",
+        "/leadership-development",
+        "/global-awareness-and-networking",
+        "/copyright-guidelines"
+      ],
+      "sitemap_exclude_prefixes": [
+        "/courses",
+        "/disciplines",
+        "/academic-levels",
+        "/blog",
+        "/faculty-and-management",
+        "/campus-life/student-stories",
+        "/apply-now",
+        "/becoming-a-student",
+        "/why-psb-academy",
+        "/alumni",
+        "/corporate-partnerships",
+        "/careers-with-us",
+        "/part-time-courses",
+        "/online-courses",
+        "/virtual-notice-board"
+      ],
+      "class_schedule_allow_unis": [
+        "psb-academy",
+        "the-university-of-newcastle-australia"
+      ],
+      "exclude_official_tags": [
+        "Alumni Engagement",
+        "News Reports"
+      ],
+      "exclude_url_keywords": [
+        "press-meda-enquiry",
+        "press-media-enquiry",
+        "national-business-awards"
+      ]
+    },
+    "uon": {
+      "display_name": "UON 官网",
+      "sections": {
+        "1": "日程与校历",
+        "2": "学业与办事",
+        "3": "校园生活"
+      },
+      "dates": "https://www.newcastle.edu.au/dates",
+      "academic_calendar": "https://www.newcastle.edu.au/our-uni/academic-calendar",
+      "singapore_orientation": "https://www.newcastle.edu.au/study/new-students/orientation/singapore-orientation",
+      "singapore_forms": "https://www.newcastle.edu.au/current-students/study-essentials/forms-and-guides/singapore-forms/singapore-campus-forms",
+      "singapore_campus_life": "https://www.newcastle.edu.au/campus-life/singapore",
+      "sitemap_url": "https://www.newcastle.edu.au/sitemap.xml",
+      "sitemap_submaps_include": [
+        "current-students-sitemap",
+        "study-sitemap"
+      ],
+      "sitemap_url_must_contain": [
+        "singapore"
+      ],
+      "sitemap_exclude_keywords": [
+        "open-foundation",
+        "alumni",
+        "graduate-list",
+        "profile",
+        "hdr",
+        "/sections/"
+      ]
+    }
+  }
+}

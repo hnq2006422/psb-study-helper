@@ -1,0 +1,20 @@
+{
+  "title": "PSB & UON Notice Sync Options",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "school": {
+      "title": "Target Schools",
+      "type": "string",
+      "description": "Which schools to crawl and sync (defaults to active_schools in sources_config.json).",
+      "enum": ["all", "psb", "uon"],
+      "default": "all"
+    },
+    "dryRun": {
+      "title": "Dry Run (Preview Only)",
+      "type": "boolean",
+      "description": "If true, crawl and compare with Supabase without writing changes.",
+      "default": false
+    }
+  }
+}

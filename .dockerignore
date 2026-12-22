@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+*.apk
+*.zip
+crawled_notices/
+crawled_pages/
+logs/
+assets/
+crawl_psb.py
+preview_app.py

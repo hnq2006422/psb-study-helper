@@ -1,0 +1,5 @@
+crawl4ai==0.9.6
+beautifulsoup4==4.15.0
+requests==2.34.2
+python-dotenv==1.2.4
+openai==3.74.1

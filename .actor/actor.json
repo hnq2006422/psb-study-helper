@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "psb-uon-notice-sync",
+  "title": "PSB & UON Official Notice Sync to Supabase",
+  "description": "Crawl PSB Academy and UON Singapore official pages, map categories deterministically, translate optionally via OpenAI, and sync to Supabase psb_member_news.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": false,
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 300,
+    "memoryMbytes": 2048
+  },
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json"
+}

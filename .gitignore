@@ -1,0 +1,32 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Built artifacts & archives (distribute APKs via GitHub Releases)
+*.apk
+*.aab
+*.zip
+
+# Local crawl caches & logs
+crawled_notices/
+crawled_pages/
+logs/
+
+# Export staging folders
+导出_*/
+
+# Python & IDE
+.venv/
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
