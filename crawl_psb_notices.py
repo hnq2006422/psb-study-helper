@@ -101,8 +101,36 @@ def slugify(text: str) -> str:
     return cleaned[:80] or "notice"
 
 
-def clean_markdown(raw_markdown: str) -> str:
-    """Trim navigation echoes and popup strings from markdown output."""
+def normalize_official_date(raw: str) -> str:
+    """Normalize English date strings like '18th November, 2026' into ISO 'YYYY-MM-DD'."""
+    s = re.sub(r"(\d)(?:st|nd|rd|th)\b", r"\1", raw.strip(), flags=re.I)
+    s = re.sub(r"\s+", " ", s.replace(",", " "))
+    for fmt in ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
+        try:
+            return datetime.strptime(s, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return raw.strip()
+
+
+def extract_official_date(text: str) -> str:
+    """Extract the official publication date, preferring explicit 'Posted on:' labels."""
+    posted = re.search(
+        r"Posted\s+on\s*:?\s*\*?\*?\s*(\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+,?\s+20\d{2})",
+        text,
+        flags=re.I,
+    )
+    if posted:
+        return normalize_official_date(posted.group(1))
+    generic = re.search(r"\b(\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+,?\s+20\d{2})\b", text)
+    if generic:
+        return normalize_official_date(generic.group(1))
+    iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", text)
+    return iso.group(1) if iso else ""
+
+
+def clean_markdown(raw_markdown: str, *, trim_to_heading: bool = False) -> str:
+    """Trim navigation echoes, popups, and optional footer boilerplate from markdown output."""
     skip_exact = {"* 1", "Scroll Down", "Share this on:", "All items displayed.", "PreviousNext"}
     skip_substrings = (
         "TOP](javascript:void",
@@ -111,11 +139,40 @@ def clean_markdown(raw_markdown: str) -> str:
         "#uon-body)",
         "#uon-area-header-nav-toggle)",
     )
+    footer_markers = (
+        "quick links",
+        "follow us",
+        "subscribe to our",
+        "related news",
+        "related articles",
+        "you may also like",
+        "psb academy pte ltd",
+        "back to top",
+        "cpe reg",
+        "erfp reg",
+        "© 20",
+    )
     lines = [
         line
         for line in raw_markdown.splitlines()
         if line.strip() not in skip_exact and not any(sub in line for sub in skip_substrings)
     ]
+    if trim_to_heading:
+        start_idx = 0
+        for i, line in enumerate(lines):
+            stripped = line.strip()
+            if stripped.startswith("# ") or stripped.lower().startswith("**posted on:**"):
+                start_idx = i
+                break
+        if start_idx > 0:
+            lines = lines[start_idx:]
+        trimmed: list[str] = []
+        for line in lines:
+            low = line.strip().lower()
+            if len(trimmed) >= 6 and any(m in low for m in footer_markers):
+                break
+            trimmed.append(line)
+        lines = trimmed
     return "\n".join(lines).strip()
 
 
@@ -606,18 +663,18 @@ async def crawl_psb_school(
             continue
         if st == "gone":
             continue
-        md = clean_markdown(str(res.markdown or ""))
+        md = clean_markdown(str(res.markdown or ""), trim_to_heading=True)
         soup = BeautifulSoup(res.html, "html.parser")
         h1 = soup.select_one("div.mainContents h1") or soup.find("h1")
         title = h1.get_text(" ", strip=True) if h1 else meta["url"].rsplit("/", 1)[-1]
         official_tag = meta["official_tag"] or ("Events" if src_key == "psb_events" else "Press Releases")
         kind = section_kind
         is_pinned = meta["url"].rstrip("/") in featured_urls or src_key == "psb_events"
-        date_match = re.search(r"\b\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+,?\s+20\d{2}\b", meta["card_text"] + "\n" + md)
+        pub_date = extract_official_date(md) or extract_official_date(meta["card_text"])
         slug = slugify(f"psb_{kind}_{meta['url'].rsplit('/', 1)[-1]}")
         path = save_item_markdown(items_dir, slug, {"school": "PSB", "kind": kind, "official_tag": official_tag, "pinned": is_pinned, "title": title, "url": meta["url"], "fetched_at": fetched_at}, md)
         notices.append(
-            make_record("psb", "PSB", kind, title, meta["url"], md, fetched_at, official_tag=official_tag, important=(kind == 1 or is_pinned), pinned=is_pinned, source_key=src_key, date=date_match.group(0) if date_match else "", file_path=str(path))
+            make_record("psb", "PSB", kind, title, meta["url"], md, fetched_at, official_tag=official_tag, important=(kind == 1 or is_pinned), pinned=is_pinned, source_key=src_key, date=pub_date, file_path=str(path))
         )
 
     if "psb_highlights" in pages:
@@ -678,7 +735,7 @@ async def crawl_psb_school(
         if final_url in visited_final or not is_psb_permanent_url_allowed(final_url, cfg):
             continue
         visited_final.add(final_url)
-        md = clean_markdown(str(res.markdown or ""))
+        md = clean_markdown(str(res.markdown or ""), trim_to_heading=True)
         if len(md) < 80:
             continue
         soup = BeautifulSoup(res.html, "html.parser")

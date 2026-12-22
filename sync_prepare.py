@@ -1296,6 +1296,72 @@ def translate_highlight_or_uon_event(item: dict[str, object]) -> dict[str, objec
     return None
 
 
+def normalize_date_str(raw: str) -> str:
+    """Normalize English/ISO date strings like '18th November, 2026' into 'YYYY-MM-DD'."""
+    text = str(raw or "").strip()
+    if not text or text in ("长期有效", "Ongoing"):
+        return text
+    cleaned = re.sub(r"(\d)(?:st|nd|rd|th)\b", r"\1", text, flags=re.I)
+    cleaned = re.sub(r"\s+", " ", cleaned.replace(",", " "))
+    for fmt in ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
+        try:
+            return datetime.strptime(cleaned, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return text
+
+
+def extract_article_body(raw_markdown: str, title: str = "", limit: int = 3800) -> str:
+    """Strip site navigation menus, popups, and footers to keep only the clean article body."""
+    raw_lines = str(raw_markdown or "").splitlines()
+    start_idx = 0
+    title_words = [w.lower() for w in re.findall(r"[a-zA-Z0-9]{4,}", title)[:4]]
+    h1_indices = [
+        i
+        for i, line in enumerate(raw_lines)
+        if line.strip().startswith("# ") or line.strip().lower().startswith("**posted on:**")
+    ]
+    if h1_indices:
+        best = h1_indices[0]
+        if title_words:
+            for idx in h1_indices:
+                low = raw_lines[idx].lower()
+                if sum(1 for w in title_words if w in low) >= min(2, len(title_words)):
+                    best = idx
+                    break
+        start_idx = best
+
+    footer_markers = (
+        "quick links",
+        "follow us",
+        "subscribe to our",
+        "related news",
+        "related articles",
+        "you may also like",
+        "psb academy pte ltd",
+        "back to top",
+        "cpe reg",
+        "erfp reg",
+        "© 20",
+    )
+    skip_exact = {"* 1", "Scroll Down", "Share this on:", "All items displayed.", "PreviousNext"}
+    kept: list[str] = []
+    for raw in raw_lines[start_idx:]:
+        s = raw.strip()
+        if not s or s in skip_exact:
+            continue
+        if s.startswith(("![", "* [![", "---", "* * *")):
+            continue
+        if any(noise in s.lower() for noise in ("javascript:void", "close popup", "#close-lightbox", "privacy policy")):
+            continue
+        if s.startswith("[Home](") and "|" in s:
+            continue
+        if len(kept) >= 5 and any(m in s.lower() for m in footer_markers):
+            break
+        kept.append(s)
+    return "\n".join(kept)[:limit]
+
+
 def fallback_article(item: dict[str, object]) -> dict[str, object]:
     """Build a clean fallback APK card for any newly discovered future notice."""
     lines = []
@@ -1416,14 +1482,27 @@ def maybe_llm_translate(item: dict[str, object], cache: dict[str, dict[str, obje
         print(f"[WARN] Optional LLM translation skipped (openai SDK missing): {exc}", file=sys.stderr)
         return None
 
+    body = extract_article_body(str(item.get("content_markdown") or ""), str(item.get("title") or ""), limit=3800)
+    known_date = normalize_date_str(str(item.get("date") or ""))
+    if not known_date:
+        posted = re.search(
+            r"Posted\s+on\s*:?\s*\*?\*?\s*(\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+,?\s+20\d{2})",
+            body,
+            flags=re.I,
+        )
+        if posted:
+            known_date = normalize_date_str(posted.group(1))
+
     prompt = (
-        "把下面这条学校官方英文通知翻译并总结为严格 JSON 对象，同时输出中文版与精简英文版，"
+        "请严格依据下面清洗后的学校官方通知正文，翻译并总结为严格 JSON 对象（同时输出中文版与精简英文版）。\n"
+        "重要规则：不要自行猜测或编造日期；如果“已知官网发布日期”非空，date 字段必须原样填写该日期；如果为空且正文未写明确日期，date 填空字符串。\n"
         "字段必须包含："
-        "title（中文标题）, date（日期字符串）, summary（1句中文摘要）, "
-        "points（2-3条中文要点数组）, note（1句中文提醒）, "
-        "en_title（英文标题）, en_summary（1句英文摘要）, "
-        "en_points（2-3条英文要点数组）, en_note（1句英文提醒）。\n\n"
-        f"原标题：{item['title']}\n原文：\n{str(item.get('content_markdown') or '')[:2200]}"
+        "title（中文标题）, date（YYYY-MM-DD 或空字符串）, summary（1-2句中文摘要）, "
+        "points（2-3条具体中文要点数组，须来自正文事实）, note（1句中文提醒）, "
+        "en_title（英文标题）, en_summary（1-2句英文摘要）, "
+        "en_points（2-3条具体英文要点数组，须来自正文事实）, en_note（1句英文提醒）。\n\n"
+        f"已知官网发布日期：{known_date or '未知'}\n"
+        f"原标题：{item['title']}\n正文：\n{body}"
     )
 
     for provider_name, api_key, base_url, model in providers:
@@ -1445,11 +1524,18 @@ def maybe_llm_translate(item: dict[str, object], cache: dict[str, dict[str, obje
             parsed = parse_llm_json(resp.choices[0].message.content or "{}")
             if isinstance(parsed.get("points"), list) and parsed.get("title") and parsed.get("summary"):
                 parsed["tag"] = str(item.get("official_tag") or item["category"])
+                if known_date:
+                    resolved_date = known_date
+                else:
+                    cand = normalize_date_str(str(parsed.get("date") or ""))
+                    yr = re.match(r"^(20\d{2})", cand)
+                    resolved_date = cand if (yr and yr.group(1) in body) else ""
+                parsed["date"] = resolved_date
                 if parsed.get("en_title") and parsed.get("en_summary"):
                     en_pts = parsed.get("en_points")
                     parsed["en"] = {
                         "tag": str(item.get("official_tag") or ""),
-                        "date": str(parsed.get("date") or item.get("date") or ""),
+                        "date": resolved_date,
                         "title": str(parsed["en_title"]),
                         "summary": str(parsed["en_summary"]),
                         "points": [str(p) for p in en_pts] if isinstance(en_pts, list) and en_pts else [str(parsed["en_summary"])],
