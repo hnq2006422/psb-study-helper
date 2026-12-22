@@ -1,13 +1,14 @@
 'use strict'
 
-const APP_VERSION='0.4.8'
-const APP_VERSION_CODE=20
+const APP_VERSION='0.4.9'
+const APP_VERSION_CODE=21
 const LATEST_APK_URL='https://rgkjdnyvkpcrylaqfjgl.supabase.co/storage/v1/object/public/releases/PSB-Assistant-latest.apk'
+const GITHUB_URL='https://github.com/hnq2006422/psb-study-helper'
 const isEn=()=>typeof state!=='undefined'&&state.lang==='en'
 const L=(zh,en)=>isEn()?en:zh
 
 const EN_DATA={
- appTitle:'PSB Study Helper',
+ appTitle:'PSB Helper',
  appSubtitle:'Version '+APP_VERSION,
  tabs:['Home','School','News','Me'],
  groups:['Study','Forms & Fees','Support'],

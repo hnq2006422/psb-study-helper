@@ -1,9 +1,9 @@
-# PSB 留学助手 / PSB Study Helper
+# PSB 助手 / PSB Helper
 
 > 面向新加坡 **PSB Academy** 与 **University of Newcastle (UON Singapore)** 学生的免费、无广告、中英双语开源校园助手工具。  
 > *An independent, free, ad-free, bilingual (Chinese / English) companion app for PSB Academy and UON Singapore students. Not an official university application.*
 
-[![Version](https://img.shields.io/badge/version-0.4.8-blue.svg)](https://github.com/hnq2006422/psb-study-helper/releases/latest)
+[![Version](https://img.shields.io/badge/version-0.4.9-blue.svg)](https://github.com/hnq2006422/psb-study-helper/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Android-brightgreen.svg)](https://github.com/hnq2006422/psb-study-helper/releases/latest)
 
@@ -11,7 +11,7 @@
 
 ## 下载安装 / Download (Android)
 
-- **GitHub Releases**: [下载最新版 `PSB-Assistant-0.4.8.apk`](https://github.com/hnq2006422/psb-study-helper/releases/latest)
+- **GitHub Releases**: [下载最新版 `PSB-Assistant-0.4.9.apk`](https://github.com/hnq2006422/psb-study-helper/releases/latest)
 - **Supabase 直连永久链接（始终指向最新安卓版）**: https://rgkjdnyvkpcrylaqfjgl.supabase.co/storage/v1/object/public/releases/PSB-Assistant-latest.apk
 
 > 提示：微信内如无法直接下载 `.apk`，请点击右上角「在浏览器打开」后安装。

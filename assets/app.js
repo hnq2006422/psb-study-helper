@@ -295,8 +295,8 @@ function shareVersion(){
 function shareMessage(){
  const v='V'+shareVersion()
  return isEn()
-  ? 'PSB Study Helper '+v+'\nFree bilingual Android companion for PSB Academy & UON Singapore students — timetables, attendance check-in, task calendar, school portals, campus guides & auto-synced official notices.\n\nDownload latest APK (Android):\n'+LATEST_APK_URL+'\n\nTip: If opened inside WeChat, tap "..." and choose "Open in Browser" to download.'
-  : 'PSB 留学助手 '+v+'\n面向新加坡 PSB 与 UON 学生的免费双语工具，支持课表查询、考勤签到、任务日历、校历、学校系统、校园生活与双校官网公告自动同步。\n\n安卓最新版下载（链接长期有效）：\n'+LATEST_APK_URL+'\n\n提示：微信内如无法直接下载，请点击右上角「在浏览器打开」后安装。'
+  ? 'PSB Helper '+v+'\nFree bilingual Android companion for PSB Academy & UON Singapore students — timetables, attendance check-in, task calendar, school portals, campus guides & auto-synced official notices.\n\nDownload latest APK (Android):\n'+LATEST_APK_URL+'\n\nGitHub (Open Source):\n'+GITHUB_URL+'\n\nTip: If opened inside WeChat, tap "..." and choose "Open in Browser" to download.'
+  : 'PSB 助手 '+v+'\n面向新加坡 PSB 与 UON 学生的免费双语工具，支持课表查询、考勤签到、任务日历、校历、学校系统、校园生活与双校官网公告自动同步。\n\n安卓最新版下载（链接长期有效）：\n'+LATEST_APK_URL+'\n\nGitHub 开源地址：\n'+GITHUB_URL+'\n\n提示：微信内如无法直接下载，请点击右上角「在浏览器打开」后安装。'
 }
 function copyText(text,okMsg){
  const fallback=()=>{
@@ -320,7 +320,7 @@ function showShareSheet(){
  const msg=shareMessage()
  sheet(L('分享应用','Share App'),
   '<p class="share-note">'+L('此链接永远指向最新版安卓安装包，发到微信群也不会过期。','This permanent link always downloads the latest Android APK — safe to pin in group chats.')+'</p>'+
-  '<textarea id="share-preview" class="share-preview" readonly rows="7" aria-label="'+L('分享文案','Share message')+'">'+escapeHTML(msg)+'</textarea>'+
+  '<textarea id="share-preview" class="share-preview" readonly rows="10" aria-label="'+L('分享文案','Share message')+'">'+escapeHTML(msg)+'</textarea>'+
   '<div class="update-actions">'+
   btn('share:all',icon('Share2',17)+L('复制文案和链接','Copy Message & Link'),'action')+
   btn('share:link',icon('ExternalLink',17)+L('仅复制下载链接','Copy Download Link'),'cancel')+
@@ -334,11 +334,11 @@ function settingsPage(key){
  if(key==='privacy')return isEn()
   ? `<div class="article card"><h2>Local Storage</h2><p>Calendar tasks, favorites, likes, custom restaurants and photos, dark mode, language choice, hidden notices, and section/notification preferences stay in your local app directory. Search queries remain in memory and no browsing history is logged.</p><h2>School News & Updates</h2><p>When online, published notices and the public release version manifest are fetched from Supabase and cached locally without uploading personal data. Section filters and hidden notices only affect this device. Clearing cache keeps your tasks, favorites, restaurants, and preferences.</p><h2>External Services</h2><p>Canvas and Student Email prefer the installed Canvas Student and Outlook apps and fall back to web pages. School portals, rental sites, official agencies, and map links open in external apps or browsers subject to their own privacy policies.</p><h2>Permissions & Data Removal</h2><p>Only photos you select are processed locally. The app never collects school passwords, IDs, or payment details. Uninstalling or clearing app data removes local records.</p></div>`
   : `<div class="article card"><h2>本机保存</h2><p>日历任务、收藏、点赞、自己添加的餐厅与所选图片、深色模式、语言偏好、隐藏的资讯、资讯类别和通知偏好保存在本机应用目录。搜索词仅在当前页面使用。应用不记录浏览历史。</p><h2>学校资讯与更新</h2><p>联网时从 Supabase 读取已发布的学校资讯以及公开的最新版本信息（不上传任何个人数据），并在本机缓存。资讯类别和已隐藏的公告只在这台设备上生效。清理缓存不会清除偏好，也不会上传日历、收藏或餐厅记录。</p><h2>外部服务</h2><p>Canvas 和学生邮箱优先打开已安装的 Canvas Student 和 Outlook，无法启动时打开对应学校网页。点击学校系统、租房平台、机构网站或地图后，由手机浏览器或相应应用打开。地图导航会向地图服务传递餐厅地址。外部服务执行各自的隐私政策。</p><h2>权限与清理</h2><p>应用仅处理你主动选择的图片，不收集学校密码、证件、银行卡或支付信息。清理缓存保留日历任务、收藏、餐厅及偏好。清除应用数据或卸载会移除本版本机资料。</p></div>`
- return '<div class="article card"><h2>'+L('PSB 留学助手','PSB Study Helper')+'</h2><p>'+L('版本 ','Version ')+APP_VERSION+'</p><p>'+L('面向新加坡 PSB Academy 与 University of Newcastle 学生的免费双语工具。由独立开发者制作，非学校官方应用。','Free bilingual helper app for PSB Academy and University of Newcastle students in Singapore. Built independently, not an official university app.')+'</p><p>'+L('课程和办理要求以学校发布的信息为准。','Always refer to official school communications for academic and administrative rules.')+'</p><h2>'+L('图标许可','Icon License')+'</h2><small>'+escapeHTML(LICENSE)+'</small></div>'
+ return '<div class="article card"><h2>'+L('PSB 助手','PSB Helper')+'</h2><p>'+L('版本 ','Version ')+APP_VERSION+'</p><p>'+L('面向新加坡 PSB Academy 与 University of Newcastle 学生的免费双语工具。由独立开发者制作，非学校官方应用。','Free bilingual helper app for PSB Academy and University of Newcastle students in Singapore. Built independently, not an official university app.')+'</p><p>'+L('课程和办理要求以学校发布的信息为准。','Always refer to official school communications for academic and administrative rules.')+'</p><h2>'+L('图标许可','Icon License')+'</h2><small>'+escapeHTML(LICENSE)+'</small></div>'
 }
 const back=()=>btn('back',icon('ArrowLeft',24),'back','aria-label="'+L('返回','Back')+'"')
 function pageContent(page){
- if(typeof page==='number')return [page?L(tabs[page][1],EN_DATA.tabs[page]):L('PSB 留学助手','PSB Study Helper'),[home,schoolPage,news,me][page](),['home','school','news','mine'][page]]
+ if(typeof page==='number')return [page?L(tabs[page][1],EN_DATA.tabs[page]):L('PSB 助手','PSB Helper'),[home,schoolPage,news,me][page](),['home','school','news','mine'][page]]
  if(page==='search')return ['',searchResults(),'results']
  if(page==='add')return [L('添加餐厅','Add Place'),form()]
  const [type,id]=page.split(':')
@@ -369,7 +369,7 @@ function render(){
   '<header class="head">'+(stack.length>1?back():logo)+'<h1>'+title+'</h1>'+(page===1?schoolHead():newsHead(page))+'</header>'
  const nav='<nav class="nav">'+tabs.map(([i,n],j)=>btn('tab:'+j,'<i>'+icon(i,23)+'</i>'+L(n,EN_DATA.tabs[j]),'tab'+(j===stack[0].page?' sel':''))).join('')+'</nav>'
  document.documentElement.lang=isEn()?'en':'zh-CN'
- document.title=L('PSB 留学助手','PSB Study Helper')
+ document.title=L('PSB 助手','PSB Helper')
  app.classList.toggle('dark',state.dark)
  app.innerHTML=header+'<main class="'+cls+'">'+content+'</main>'+nav
  const main=document.querySelector('main')

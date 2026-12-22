@@ -1,4 +1,4 @@
-"""Serve the PSB 留学助手 assets locally in a desktop phone-frame preview."""
+"""Serve the PSB 助手 assets locally in a desktop phone-frame preview."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ PREVIEW_SHELL_HTML = """<!doctype html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PSB 留学助手 · 本地电脑预览</title>
+  <title>PSB 助手 · 本地电脑预览</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -90,14 +90,14 @@ PREVIEW_SHELL_HTML = """<!doctype html>
 </head>
 <body>
   <div class="bar">
-    <span class="badge">本地预览 V0.4.8</span>
+    <span class="badge">本地预览 V0.4.9</span>
     <button class="btn" id="mode-local" type="button" onclick="setMode('local')">本地爬虫全量（含置顶）</button>
     <button class="btn" id="mode-cloud" type="button" onclick="setMode('cloud')">线上 Supabase 原数据</button>
     <button class="btn" type="button" onclick="reloadFrame()">刷新界面</button>
     <a class="btn" href="/app/index.html" target="_blank" rel="noopener">全屏查看</a>
   </div>
   <div class="device">
-    <iframe id="frame" src="/app/index.html" title="PSB 留学助手预览"></iframe>
+    <iframe id="frame" src="/app/index.html" title="PSB 助手预览"></iframe>
   </div>
   <script>
     const MODE_KEY = 'psb_preview_mode_v1';
@@ -279,7 +279,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI options."""
-    parser = argparse.ArgumentParser(description="在本地启动 PSB 留学助手网页预览服务。")
+    parser = argparse.ArgumentParser(description="在本地启动 PSB 助手网页预览服务。")
     parser.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1）。")
     parser.add_argument("--port", type=int, default=8765, help="监听端口（默认 8765）。")
     parser.add_argument("--open", action="store_true", help="启动后自动用默认浏览器打开预览。")
