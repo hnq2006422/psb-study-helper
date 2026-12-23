@@ -12,7 +12,7 @@ if(!state.newsPrefs){
  const preferred=state.guestNewsPrefs||(previous.length===1?previous[0]:{})
  state.newsPrefs={newsTopics:preferred.newsTopics??state.newsTopics,newsHidden:preferred.newsHidden??state.newsHidden}
 }
-let stack = [{page:0}], positions=[0,0,0,0], order=0, photoData='', busy=false, timer
+let stack = [{page:0}], positions=[0,0,0,0], order=0, photoData='', busy=false, timer, navAnim=''
 const current = () => stack[stack.length-1]
 const byId = id => document.getElementById(id)
 const escapeHTML = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -119,14 +119,37 @@ function me(){
 
 function sheet(title,content){
  clearTimeout(timer);byId('feedback').textContent=''
+ document.querySelectorAll('.overlay.closing').forEach(el=>el.remove())
  const modal=document.createElement('div')
  modal.className='overlay'
  modal.innerHTML='<section class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sheethead">'+title+btn('close',icon('X'),'close','aria-label="'+L('关闭','Close')+'"')+'</div>'+content+'</section>'
  app.append(modal)
+ const panel=modal.firstChild
  modal.querySelector('.close').focus()
- let y
- modal.ontouchstart=e=>{y=e.touches[0].clientY}
- modal.ontouchend=e=>{if(e.changedTouches[0].clientY-y>85&&modal.firstChild.scrollTop===0)modal.remove()}
+ let y=0,dy=0,dragging=false
+ modal.ontouchstart=e=>{
+  if(panel.scrollTop===0){y=e.touches[0].clientY;dy=0;dragging=true;panel.style.transition='none'}
+ }
+ modal.ontouchmove=e=>{
+  if(!dragging)return
+  dy=Math.max(0,e.touches[0].clientY-y)
+  if(dy>0&&panel.scrollTop===0){
+   panel.style.transform='translateY('+dy+'px)'
+   modal.style.opacity=String(Math.max(0.35,1-dy/360))
+  }
+ }
+ modal.ontouchend=()=>{
+  if(!dragging)return
+  dragging=false
+  panel.style.transition=''
+  if(dy>85&&panel.scrollTop===0)closeOverlay(modal)
+  else{panel.style.transform='';modal.style.opacity=''}
+ }
+}
+function closeOverlay(overlay){
+ if(!overlay||overlay.classList.contains('closing'))return
+ overlay.classList.add('closing')
+ setTimeout(()=>overlay.remove(),185)
 }
 function calendar(){
  const years=[2027,2026]
@@ -370,10 +393,18 @@ function render(){
  const nav='<nav class="nav">'+tabs.map(([i,n],j)=>btn('tab:'+j,'<i>'+icon(i,23)+'</i>'+L(n,EN_DATA.tabs[j]),'tab'+(j===stack[0].page?' sel':''))).join('')+'</nav>'
  document.documentElement.lang=isEn()?'en':'zh-CN'
  document.title=L('PSB 助手','PSB Helper')
+ const metaTheme=document.querySelector('meta[name="theme-color"]')
+ if(metaTheme)metaTheme.setAttribute('content',state.dark?'#0D0F12':'#F4F7FB')
  app.classList.toggle('dark',state.dark)
- app.innerHTML=header+'<main class="'+cls+'">'+content+'</main>'+nav
+ const animCls=navAnim?' anim-'+navAnim:''
+ navAnim=''
+ app.innerHTML=header+'<main class="'+(cls+animCls).trim()+'">'+content+'</main>'+nav
  const main=document.querySelector('main')
+ const topBar=app.querySelector('.head,.toolbar')
  main.scrollTop=scroll||0
+ const syncTop=()=>topBar&&topBar.classList.toggle('scrolled',main.scrollTop>6)
+ syncTop()
+ main.addEventListener('scroll',syncTop,{passive:true})
 
  if(byId('query')){
   const input=byId('query')
@@ -393,20 +424,22 @@ function render(){
 function tab(index){
  remember()
  const again=current().page===2
+ navAnim=current().page===index?'':'tab'
  stack=[{page:index,scroll:positions[index]}]
  render()
  if(index===2)refreshSchoolNews(again)
 }
 function push(page){
  remember()
+ navAnim='push'
  stack.push({page,article:String(page).startsWith('article:')?guides[page.slice(8)]:undefined})
  render()
  if(page==='search')byId('query').focus()
 }
 function goBack(){
- const overlay=document.querySelector('.overlay')
- if(overlay)overlay.remove()
- else if(stack.length>1){stack.pop();photoData='';render()}
+ const overlay=document.querySelector('.overlay:not(.closing)')
+ if(overlay)closeOverlay(overlay)
+ else if(stack.length>1){navAnim='pop';stack.pop();photoData='';render()}
  else if(current().page!==0)tab(0)
  else return false
  return true

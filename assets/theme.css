@@ -1,0 +1,600 @@
+/* Plan D: 晴朗蓝调 · 渐进式单手时间轴 + 60fps 微交互特效 */
+
+.phone,
+.phone:not(.dark),
+.phone:has(>main:is(.home,.school,.mine)),
+.phone:has(.news){
+ --bg:#F4F7FB;
+ --surface:#FFFFFF;
+ --surface-low:#EBF0F7;
+ --surface-high:#D7E0EC;
+ --ink:#0F172A;
+ --sub:#475569;
+ --muted:#64748B;
+ --quiet:#475569;
+ --desc:#475569;
+ --blue:#1D63DC;
+ --blue-strong:#1552BF;
+ --icon:#E6EEFF;
+ --pill:#DBE7FF;
+ --on:#FFFFFF;
+ --on-container:#0A3278;
+ --amber:#1D63DC;
+ --amber-text:#1D63DC;
+ --amber-bg:#E6EEFF;
+ --amber-ink:#0A3278;
+ --sky:#0369A1;
+ --sky-bg:#E0F2FE;
+ --sky-ink:#0C4A6E;
+ --line:#DCE4F0;
+ --card-edge:#D8E2EE;
+ --edge:#D8E2EE;
+ --field:#EBF0F7;
+ --track:#CBD5E1;
+ --dock-bg:rgba(255,255,255,0.86);
+ --dock-border:rgba(203,213,225,0.75);
+ --dock-shadow:0 10px 28px rgba(15,23,42,0.10),0 2px 6px rgba(29,99,220,0.06);
+ --shadow:0 2px 10px rgba(15,23,42,0.045),0 1px 2px rgba(29,99,220,0.035);
+ --ease-spring:cubic-bezier(0.22,1,0.36,1);
+ --ease-bounce:cubic-bezier(0.34,1.56,0.64,1);
+ --ease-out:cubic-bezier(0.16,1,0.3,1);
+ background:var(--bg);
+ color:var(--ink);
+ font-variant-numeric:tabular-nums;
+}
+
+.phone.dark,
+.phone.dark:has(>main:is(.home,.school,.mine)),
+.phone.dark:has(.news),
+.dark .news,
+.dark .newsdetail{
+ --bg:#0D0F12;
+ --surface:#161A20;
+ --surface-low:#1E232B;
+ --surface-high:#2B323D;
+ --ink:#F1F5F9;
+ --sub:#9BA6B5;
+ --muted:#8E99A8;
+ --quiet:#8E99A8;
+ --desc:#A3AFBE;
+ --blue:#3B82F6;
+ --blue-strong:#2563EB;
+ --icon:rgba(59,130,246,0.18);
+ --pill:rgba(59,130,246,0.22);
+ --on:#FFFFFF;
+ --on-container:#93C5FD;
+ --amber:#3B82F6;
+ --amber-text:#8AB8FF;
+ --amber-bg:rgba(59,130,246,0.18);
+ --amber-ink:#BFDBFE;
+ --sky:#38BDF8;
+ --sky-bg:rgba(56,189,248,0.16);
+ --sky-ink:#7DD3FC;
+ --line:#262C35;
+ --card-edge:#262C35;
+ --edge:#262C35;
+ --field:#1C2129;
+ --track:#323A47;
+ --dock-bg:rgba(22,26,32,0.92);
+ --dock-border:rgba(55,65,81,0.55);
+ --dock-shadow:0 12px 32px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.05);
+ --shadow:0 4px 16px rgba(0,0,0,0.34),0 0 0 1px #262C35;
+}
+
+.phone:has(.news){background:var(--bg)}
+
+/* Global subtle tactile press (replaces harsh opacity flash) */
+button{
+ transition:transform .18s var(--ease-spring),background-color .2s var(--ease-out),color .2s var(--ease-out),border-color .2s var(--ease-out),box-shadow .22s var(--ease-out),opacity .18s ease;
+ will-change:transform;
+}
+button:active{
+ opacity:1;
+ transform:scale(0.968);
+ background-color:var(--surface-low);
+}
+.phone .nav button:active,.phone .day:active,.phone .task-check:active{background-color:transparent;transform:scale(0.91)}
+.phone .tab:focus-visible,.phone .row:focus-visible,.phone .service:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+button.action:active,button.guide-direct:active,.jump-today:active span{transform:scale(0.97)}
+
+/* Clean elevated top header + scroll hairline */
+.phone .head,
+.phone:has(>main:is(.home,.school,.mine)) .head,
+.phone .toolbar{
+ background:var(--bg);
+ border-bottom:1px solid transparent;
+ transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease;
+ z-index:2;
+ position:relative;
+}
+.phone:has(>main.home) .head,
+.phone:has(>main.school) .head{
+ background:var(--surface);
+}
+.phone .head.scrolled,
+.phone .toolbar.scrolled{
+ background:var(--dock-bg);
+ backdrop-filter:blur(16px);
+ -webkit-backdrop-filter:blur(16px);
+ border-bottom-color:var(--line);
+ box-shadow:0 4px 14px rgba(15,23,42,0.045);
+}
+.phone.dark .head.scrolled,.phone.dark .toolbar.scrolled{
+ box-shadow:0 4px 18px rgba(2,6,23,0.45);
+}
+.phone:has(>main.home) .mark{
+ background:linear-gradient(135deg,#2573F0 0%,#1D63DC 100%);
+ color:#FFFFFF;
+ box-shadow:0 4px 12px rgba(29,99,220,0.28);
+}
+.phone.dark:has(>main.home) .mark{
+ background:linear-gradient(135deg,#4B8DF8 0%,#2563EB 100%);
+ color:#FFFFFF;
+ box-shadow:0 4px 14px rgba(59,130,246,0.28);
+}
+.phone:has(>main.home) .head h1,
+.phone:has(>main:is(.school,.mine)) .head h1,
+.head:has(.news-actions) h1{
+ letter-spacing:-0.45px;
+ font-weight:720;
+}
+
+/* Main scrolling area clears floating dock cleanly */
+main{
+ padding-bottom:108px;
+}
+.phone:has(.newsdetail) main{padding-bottom:16px}
+.home{padding-bottom:108px}
+.school{background:linear-gradient(var(--surface) 110px,transparent 110px);padding-bottom:108px}
+.phone>main.mine{padding-top:12px;padding-bottom:108px}
+.news{padding:0 16px 108px}
+
+/* Cards: Crisp Plan D elevated white cards */
+.card,
+:is(.home,.school,.mine) .card,
+.food.card,
+.article.card{
+ background:var(--surface);
+ border:1px solid var(--card-edge);
+ border-radius:16px;
+ box-shadow:var(--shadow);
+}
+
+/* Home top search bar */
+.home-top{
+ background:var(--surface);
+ padding:4px 16px 14px;
+ border-bottom:1px solid var(--line);
+}
+.home-top .search,
+.school .guide-search,
+.news .guide-search,
+.toolbar .search,
+.foodsearch{
+ background:var(--field);
+ border:1px solid transparent;
+ border-radius:14px;
+ box-shadow:none;
+ color:var(--sub);
+ transition:border-color .2s ease,background-color .2s ease,box-shadow .22s ease;
+}
+.home-top .search:active{
+ border-color:var(--blue);
+ background:var(--surface);
+ box-shadow:0 0 0 3px rgba(29,99,220,0.10);
+}
+.search:focus-within,.form input:focus,.form textarea:focus{
+ background:var(--surface);
+ border-color:var(--blue);
+ box-shadow:0 0 0 3px rgba(29,99,220,0.14);
+}
+.phone.dark .search:focus-within,.phone.dark .form input:focus,.phone.dark .form textarea:focus{
+ box-shadow:0 0 0 3px rgba(59,130,246,0.22);
+}
+
+/* Home quick tiles */
+.home .item .tile{
+ background:var(--icon);
+ color:var(--blue);
+ border-radius:15px;
+ transition:transform .22s var(--ease-bounce),box-shadow .22s ease,background-color .2s ease;
+}
+.home .item:first-child .tile{
+ background:linear-gradient(135deg,#2573F0 0%,#1D63DC 100%);
+ color:#FFFFFF;
+ box-shadow:0 6px 14px rgba(29,99,220,0.28);
+}
+.phone.dark .home .item:first-child .tile{
+ background:linear-gradient(135deg,#4B8DF8 0%,#2563EB 100%);
+ color:#FFFFFF;
+ box-shadow:0 6px 16px rgba(59,130,246,0.28);
+}
+.home .item:active .tile{transform:scale(0.9)}
+.home .entry{border-radius:10px}
+.home .entry svg{color:var(--blue);transition:transform .2s var(--ease-bounce)}
+.home .entry:active svg{transform:scale(1.12)}
+
+/* Calendar micro-interactions + warm amber pending dots */
+.day span{
+ transition:background-color .2s var(--ease-out),color .2s var(--ease-out),transform .22s var(--ease-bounce),box-shadow .2s ease;
+}
+.day[aria-pressed=true] span{
+ background:var(--blue);
+ color:var(--on);
+ box-shadow:0 4px 12px rgba(29,99,220,0.28);
+ animation:dayPop .28s var(--ease-bounce);
+}
+.phone.dark .day[aria-pressed=true] span{
+ box-shadow:0 4px 14px rgba(59,130,246,0.32);
+}
+.day.pending:after{background:var(--amber);width:5px;height:5px;box-shadow:0 0 0 2px var(--surface)}
+.day.finished:after{background:var(--muted);width:5px;height:5px}
+.jump-today span{
+ background:var(--blue);
+ color:var(--on);
+ border-radius:999px;
+ box-shadow:0 2px 8px rgba(29,99,220,0.20);
+}
+.agenda .new-task{
+ color:var(--blue);
+ background:var(--icon);
+ border-radius:999px;
+ padding:5px 12px;
+ font-weight:600;
+}
+.task-check span{
+ transition:background-color .22s var(--ease-out),border-color .22s var(--ease-out),transform .25s var(--ease-bounce);
+}
+.task-check[aria-checked=true] span{
+ border-color:var(--blue);
+ background:var(--blue);
+ color:var(--on);
+ animation:checkPop .3s var(--ease-bounce);
+}
+.task-name span{transition:color .22s ease,opacity .22s ease}
+.task-check[aria-checked=true]+.task-name span{opacity:.65}
+
+/* School tab: signature Plan D left-accent-bar floating cards */
+.school .catalogue{
+ margin:6px calc(-1 * var(--page-pad)) 0;
+ padding:0 16px;
+ background:var(--surface);
+ gap:18px;
+}
+.school .catalogue button{height:48px;font-size:15px}
+.school .catalogue [aria-pressed=true]:after{
+ width:28px;height:3px;border-radius:3px;background:var(--blue);
+ animation:pillGrow .22s var(--ease-spring);
+}
+#school-list .card,
+.phone main .results .card{
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ border-radius:0;
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ overflow:visible;
+}
+.school .service,
+.school #school-list .result{
+ background:var(--surface);
+ border:1px solid var(--card-edge);
+ border-left:4px solid var(--blue);
+ border-radius:14px;
+ box-shadow:var(--shadow);
+ min-height:74px;
+ padding:13px 14px;
+}
+.school .service+.service:before,
+.school #school-list .result+.result:before{display:none}
+.school .service[data-act="calendar"]{
+ border-left-color:var(--amber);
+}
+.school .service[data-act="calendar"] .service-icon{
+ background:var(--amber-bg);
+ color:var(--amber-text);
+}
+.school .service[data-act="calendar"] .cut small{
+ color:var(--amber-text);
+ background:var(--amber-bg);
+ padding:1px 7px;
+ border-radius:999px;
+}
+.school .cut small{
+ color:var(--sky-ink);
+ background:var(--sky-bg);
+ padding:1px 7px;
+ border-radius:999px;
+ font-size:11px;
+ font-weight:600;
+}
+.school .service:active{box-shadow:0 1px 4px rgba(15,23,42,0.05)}
+
+/* News tab: crisp Plan D left-accent editorial cards + warm amber 今日新增 */
+.school-switch{
+ background:var(--surface-low);
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:4px;
+ gap:5px;
+ margin:6px 0 10px;
+}
+.school-switch button{
+ border-radius:10px;
+ transition:background-color .22s var(--ease-spring),color .22s ease,box-shadow .22s ease,transform .16s ease;
+}
+.school-switch [aria-selected=true]{
+ background:var(--surface);
+ color:var(--blue);
+ box-shadow:0 2px 8px rgba(15,23,42,0.08);
+}
+.phone.dark .school-switch [aria-selected=true]{
+ background:#232A36;
+ color:#8AB8FF;
+ box-shadow:0 1px 0 rgba(255,255,255,0.04);
+}
+.news .feed-chips{
+ margin:6px -16px 0;
+ padding:0 16px 10px;
+ border-bottom:1px solid var(--line);
+ gap:8px;
+}
+.news .feed-chips button{
+ height:34px;
+ min-height:34px;
+ padding:0 13px;
+ border-radius:999px;
+ font-size:13px;
+ font-weight:520;
+ border:1px solid var(--line);
+ background:var(--surface);
+ color:var(--sub);
+}
+.news .feed-chips [aria-pressed=true]{
+ background:var(--blue);
+ border-color:var(--blue);
+ color:var(--on);
+ font-weight:650;
+ box-shadow:0 3px 10px rgba(29,99,220,0.22);
+}
+.news .feed-chips [aria-pressed=true]:after{display:none}
+.news .cloud-status{
+ background:var(--icon);
+ border:1px solid rgba(29,99,220,0.16);
+ color:var(--on-container);
+ border-radius:12px;
+ margin:10px 0 10px;
+ padding:2px 12px;
+}
+.phone.dark .news .cloud-status{border-color:rgba(59,130,246,0.26);color:#DBEAFE}
+.news .cloud-status .sync-new{
+ background:var(--amber-bg);
+ color:var(--amber-ink);
+ padding:1px 7px;
+ border-radius:999px;
+ font-weight:700;
+}
+.news .guide-card{
+ background:var(--surface);
+ border:1px solid var(--card-edge);
+ border-left:4px solid var(--blue);
+ border-radius:15px;
+ box-shadow:var(--shadow);
+ padding:0;
+ margin:0 0 11px;
+ overflow:hidden;
+ transition:transform .18s var(--ease-spring),box-shadow .22s ease;
+}
+.news .guide-card[data-sch="uon"]{border-left-color:var(--sky)}
+.news .guide-card[data-new="1"]{border-left-color:var(--amber)}
+.news .guide-card+.guide-card{margin-top:0}
+.news .guide-read{padding:14px 14px 4px}
+.news .guide-foot{padding:0 14px 2px;border-top:1px solid var(--line);margin-top:8px}
+.news .guide-copy b{font-size:16.5px;line-height:1.42;margin:8px 0 6px}
+.news .guide-summary{font-size:13.5px;line-height:1.6}
+.news .guide-tag,.newsdetail .guide-tag,.guide-tag{background:var(--icon);color:var(--on-container);border-radius:999px;font-size:11.5px;padding:2px 8px;font-weight:600}
+.phone.dark .newsdetail .guide-tag,.phone.dark .guide-tag{background:var(--icon);color:var(--on-container)}
+.news .guide-card[data-sch="uon"] .guide-tag{background:var(--sky-bg);color:var(--sky-ink)}
+.newsdetail .guide-detail{border:1px solid var(--card-edge);border-left:4px solid var(--blue);border-radius:16px;box-shadow:var(--shadow)}
+.newsdetail .guide-detail .guide-key{background:var(--field);color:var(--sub);border-radius:999px;padding:2px 8px;font-size:11.5px}
+.guide-new,.news .guide-new{
+ background:var(--amber);
+ color:#FFFFFF;
+ border-radius:999px;
+ font-size:11px;
+ padding:2px 8px;
+ font-weight:700;
+ letter-spacing:.2px;
+}
+.phone.dark .guide-new,.phone.dark .news .guide-new{
+ background:var(--blue);
+ color:#FFFFFF;
+}
+.guide-direct,.action{
+ background:linear-gradient(135deg,#2573F0 0%,#1D63DC 100%);
+ color:#FFFFFF;
+ border-radius:14px;
+ box-shadow:0 6px 16px rgba(29,99,220,0.24);
+}
+.phone.dark .guide-direct,.phone.dark .action{
+ background:linear-gradient(135deg,#4B8DF8 0%,#2563EB 100%);
+ color:#FFFFFF;
+ box-shadow:0 6px 16px rgba(59,130,246,0.28);
+}
+
+/* Plan D Signature Floating Frosted Thumb-Zone Dock */
+.phone .nav{
+ position:absolute;
+ left:12px;
+ right:12px;
+ bottom:10px;
+ height:66px;
+ padding:5px 6px;
+ align-items:center;
+ border-radius:22px;
+ background:var(--dock-bg);
+ border:1px solid var(--dock-border);
+ backdrop-filter:blur(20px) saturate(160%);
+ -webkit-backdrop-filter:blur(20px) saturate(160%);
+ box-shadow:var(--dock-shadow);
+ z-index:3;
+}
+.phone .nav .tab{
+ min-height:54px;
+ gap:2px;
+ border-radius:16px;
+ color:var(--muted);
+ font-size:11.5px;
+ font-weight:520;
+ position:relative;
+}
+.phone .nav .tab i{
+ width:50px;
+ height:30px;
+ border-radius:999px;
+ transition:background-color .26s var(--ease-spring),transform .28s var(--ease-bounce),color .22s ease;
+}
+.phone .nav .tab.sel,
+:is(.home,.school,.mine,.news)+.nav .tab.sel{
+ color:var(--blue);
+ font-weight:700;
+}
+.phone .nav .tab.sel i,
+:is(.home,.school,.mine,.news)+.nav .tab.sel i{
+ background:var(--icon);
+}
+main.anim-tab+.nav .tab.sel i{
+ animation:tabBounce .34s var(--ease-bounce);
+}
+.phone .nav .tab.sel svg{stroke-width:2.3}
+.phone:has(.newsdetail) .nav{display:none}
+@media(min-width:620px){
+ .phone .nav{left:50%;right:auto;width:min(588px,calc(100% - 24px));transform:translateX(-50%)}
+}
+
+/* Me tab + Update badges */
+.mine .row{min-height:56px}
+.toggle,.switch{
+ transition:background-color .24s var(--ease-out);
+}
+.toggle:before,.switch:after{
+ transition:transform .28s var(--ease-bounce),width .16s ease,background-color .2s ease;
+ box-shadow:0 2px 6px rgba(15,23,42,0.18);
+}
+.toggle.yes:before{transform:translateX(18px)}
+.toggle{justify-content:flex-start}
+.toggle.yes{justify-content:flex-start}
+button:active .toggle:before{width:23px}
+.update-badge.newer,.update-badge.warn{background:var(--icon);color:var(--on-container)}
+.phone.dark .update-badge.newer,.phone.dark .update-badge.warn{background:var(--icon);color:var(--on-container)}
+.dark .yes:before{background:#FFFFFF}
+.food.card{border-left:4px solid var(--blue)}
+.buttons button{transition:background-color .2s ease,color .2s ease,transform .18s var(--ease-bounce)}
+.buttons button.active{background:var(--icon);color:var(--blue);font-weight:650}
+.buttons button:active svg{transform:scale(1.22)}
+
+/* Floating pill toast (hidden cleanly with zero border when empty) */
+#feedback{
+ bottom:88px;
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ pointer-events:none;
+}
+#feedback:not(:empty){
+ background:rgba(15,23,42,0.92);
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+ border:1px solid rgba(148,163,184,0.28);
+ box-shadow:0 10px 26px rgba(2,6,23,0.26);
+ font-weight:500;
+ animation:toastIn .28s var(--ease-bounce);
+}
+
+/* Bottom Sheet animations + backdrop blur */
+.overlay{
+ background:rgba(13,15,18,0.46);
+ backdrop-filter:blur(4px);
+ -webkit-backdrop-filter:blur(4px);
+ animation:fadeIn .22s ease;
+}
+.dark .overlay{background:rgba(0,0,0,0.68)}
+.sheet{
+ background:var(--surface);
+ border-radius:26px 26px 0 0;
+ border-top:1px solid var(--card-edge);
+ box-shadow:0 -12px 38px rgba(15,23,42,0.16);
+ animation:sheetUp .32s var(--ease-spring);
+ will-change:transform;
+}
+.overlay.closing{animation:fadeOut .18s ease forwards}
+.overlay.closing .sheet{animation:sheetDown .19s ease-in forwards}
+.grab{background:var(--track);height:4px;width:42px;border-radius:999px}
+
+/* Route & Tab View Transitions (single clean layer — zero nested card vertical drift) */
+main.anim-tab{animation:tabIn .20s var(--ease-out)}
+main.anim-push{animation:pushIn .22s var(--ease-out)}
+main.anim-pop{animation:popIn .18s var(--ease-out)}
+
+@keyframes tabIn{
+ from{opacity:0.75;transform:translate3d(0,6px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes pushIn{
+ from{opacity:0.9;transform:translate3d(26px,0,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes popIn{
+ from{opacity:0.92;transform:translate3d(-12px,0,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes sheetUp{
+ from{transform:translate3d(0,100%,0)}
+ to{transform:translate3d(0,0,0)}
+}
+@keyframes sheetDown{
+ from{transform:translate3d(0,0,0)}
+ to{transform:translate3d(0,100%,0)}
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes tabBounce{
+ 0%{transform:scale(0.84)}
+ 55%{transform:scale(1.09)}
+ 100%{transform:scale(1)}
+}
+@keyframes dayPop{
+ 0%{transform:scale(0.82)}
+ 60%{transform:scale(1.08)}
+ 100%{transform:scale(1)}
+}
+@keyframes checkPop{
+ 0%{transform:scale(0.75)}
+ 55%{transform:scale(1.18)}
+ 100%{transform:scale(1)}
+}
+@keyframes pillGrow{
+ from{transform:translateX(-50%) scaleX(0.35);opacity:0}
+ to{transform:translateX(-50%) scaleX(1);opacity:1}
+}
+@keyframes toastIn{
+ from{opacity:0;transform:translate(-50%,14px) scale(0.94)}
+ to{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+@keyframes spinSlow{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+.update-card button:disabled svg{animation:spinSlow .9s linear infinite}
+
+/* Accessibility: honor reduced-motion setting */
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+  scroll-behavior:auto!important;
+ }
+}

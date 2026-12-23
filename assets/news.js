@@ -176,7 +176,7 @@ function feedCards(){
  const hidden=items.filter(isHidden)
  const cards=items.filter(g=>!isHidden(g)).map(g=>{
   const i=guides.indexOf(g),v=articleView(g)
-  return '<article class="guide-card">'+btn('feed:read'+i,
+  return '<article class="guide-card" data-sch="'+articleSchool(g)+'" data-new="'+(isTodayNew(g)?'1':'0')+'">'+btn('feed:read'+i,
    '<span class="guide-copy">'+tags(g)+'<b>'+v.title+'</b><span class="guide-summary">'+v.summary+'</span></span>','guide-read')+
    '<div class="guide-foot"><span>'+icon('University',16)+v.source+'</span>'+(g.public?btn('feed:hide'+i,L('隐藏','Hide'),'hide-post','aria-label="'+L('隐藏','Hide')+' · '+v.title+'"'):'')+guideLink(g)+'</div></article>'
  }).join('')
