@@ -31,9 +31,11 @@ def send_serverchan(sendkey: str, title: str, body: str) -> tuple[bool, str]:
             data={"title": title[:32], "desp": body[:30000]},
             timeout=15,
         )
-        if resp.status_code != 200:
-            return False, f"ServerChan HTTP {resp.status_code}"
         data = resp.json() if resp.content else {}
+        if resp.status_code != 200:
+            code = data.get("code")
+            msg = str(data.get("message") or data.get("info") or "")[:120]
+            return False, f"ServerChan HTTP {resp.status_code} code={code}: {msg}"
         code = data.get("code")
         if code == 0:
             return True, "ServerChan OK"
