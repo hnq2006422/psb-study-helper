@@ -121,6 +121,8 @@ def inspect_crawl_health(school: str | None) -> list[str]:
             )
             if psb_count == 0:
                 issues.append("整理后 PSB 文章数为 **0**（可能官网改版或反爬拦截）")
+            elif psb_count < 10:
+                issues.append(f"整理后 PSB 文章数异常偏少：仅 **{psb_count}** 条（平时约 40+ 条，可能官网改版）")
         except Exception as exc:
             issues.append(f"读取 `apk_feed_synced.json` 失败：{exc.__class__.__name__}")
     return issues
@@ -148,6 +150,18 @@ def main() -> int:
 
     try:
         run_env = "Apify 云端" if os.getenv("APIFY_TOKEN") or os.getenv("APIFY_DEFAULT_KEY_VALUE_STORE_ID") else "本地电脑"
+        if (os.getenv("TEST_ALERT_FAIL") or "").strip().lower() in ("1", "true", "yes"):
+            write_log("TEST_ALERT_FAIL enabled: sending simulated failure alert (no crawl/DB touched).")
+            ok = send_wechat_alert(
+                "模拟失败演练（演练消息）",
+                [
+                    f"**运行环境**：{run_env}",
+                    "这是一条安全的**故障演练消息**，没有改动任何数据库或官网抓取。",
+                    "收到此条说明：云端故障检测 → Server酱 → 你的微信 整条链路已打通！",
+                ],
+                level="TEST",
+            )
+            return 0 if ok else 1
         school_label = args.school or "active_schools"
         write_log(f"=== Starting notice sync (school={school_label}) ===")
         school_args = ["--school", args.school] if args.school else []
