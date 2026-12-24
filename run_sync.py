@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -11,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+from alert_notify import send_wechat_alert
 
 BASE_DIR = Path(__file__).resolve().parent
 PYTHON_EXE = Path(sys.executable)
@@ -88,6 +91,51 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def inspect_crawl_health(school: str | None) -> list[str]:
+    """Detect soft failures such as failed PSB sources or zero prepared notices."""
+    issues: list[str] = []
+    if school in (None, "", "all", "psb"):
+        status_path = BASE_DIR / "crawled_notices" / "psb" / "crawl_status.json"
+        if not status_path.is_file():
+            issues.append("PSB 缺少 `crawl_status.json`，无法确认抓全状态")
+        else:
+            try:
+                sources = json.loads(status_path.read_text(encoding="utf-8")).get("sources", {})
+                required = ("psb_home_banner", "psb_events", "psb_highlights", "psb_newsroom", "psb_permanent")
+                failed = [k for k in required if sources.get(k) is not True]
+                if failed:
+                    issues.append(f"PSB 部分官方栏目抓取失败：{', '.join(failed)}")
+            except Exception as exc:
+                issues.append(f"读取 PSB 抓取状态失败：{exc.__class__.__name__}")
+    feed_path = BASE_DIR / "crawled_notices" / "apk_feed_synced.json"
+    if not feed_path.is_file():
+        issues.append("缺少整理后的 `apk_feed_synced.json`")
+    else:
+        try:
+            items = json.loads(feed_path.read_text(encoding="utf-8"))
+            psb_count = sum(
+                1 for it in items
+                if isinstance(it, dict)
+                and isinstance(it.get("article"), dict)
+                and it["article"].get("school") != "uon"
+            )
+            if psb_count == 0:
+                issues.append("整理后 PSB 文章数为 **0**（可能官网改版或反爬拦截）")
+        except Exception as exc:
+            issues.append(f"读取 `apk_feed_synced.json` 失败：{exc.__class__.__name__}")
+    return issues
+
+
+def extract_ai_warnings(output: str) -> list[str]:
+    """Pick translation warning lines emitted by sync_prepare.py."""
+    hits = [
+        line.strip()
+        for line in output.splitlines()
+        if "[WARN]" in line and ("translation" in line.lower() or "openai sdk missing" in line.lower())
+    ]
+    return hits[:5]
+
+
 def main() -> int:
     """Run the end-to-end notice sync pipeline."""
     configure_stdio()
@@ -99,7 +147,9 @@ def main() -> int:
         return 0
 
     try:
-        write_log(f"=== Starting notice sync (school={args.school or 'active_schools'}) ===")
+        run_env = "Apify 云端" if os.getenv("APIFY_TOKEN") or os.getenv("APIFY_DEFAULT_KEY_VALUE_STORE_ID") else "本地电脑"
+        school_label = args.school or "active_schools"
+        write_log(f"=== Starting notice sync (school={school_label}) ===")
         school_args = ["--school", args.school] if args.school else []
         if not args.skip_crawl:
             crawl_args = [*school_args, *(["--full"] if args.full else [])]
@@ -109,24 +159,75 @@ def main() -> int:
                 write_log(out.splitlines()[-1])
             if code != 0:
                 write_log("ABORT: Crawl failed; keeping existing cloud data untouched.")
+                send_wechat_alert(
+                    "爬虫抓取失败",
+                    [
+                        f"**运行环境**：{run_env}",
+                        f"**范围**：{school_label}",
+                        f"**退出码**：{code}",
+                        f"**最后日志**：{(out.splitlines()[-1][:180] if out else '无')}",
+                        "已中止同步，线上现有数据保持不变。",
+                    ],
+                )
                 return code
 
-        code, out = run_step("sync_prepare.py", school_args)
-        write_log(f"sync_prepare.py exited={code} | {out}")
+        code, prep_out = run_step("sync_prepare.py", school_args)
+        write_log(f"sync_prepare.py exited={code} | {prep_out}")
         if code != 0:
+            send_wechat_alert(
+                "数据整理/翻译脚本崩溃",
+                [
+                    f"**运行环境**：{run_env}",
+                    f"**退出码**：{code}",
+                    f"**最后日志**：{(prep_out.splitlines()[-1][:180] if prep_out else '无')}",
+                ],
+            )
             return code
+
+        warnings = extract_ai_warnings(prep_out)
+        if not args.skip_crawl:
+            warnings.extend(inspect_crawl_health(args.school))
 
         sync_mode = (os.getenv("SYNC_MODE") or "").strip().lower()
         effective_dry_run = args.dry_run or sync_mode in ("dry-run", "dry_run", "dry")
         has_secret = bool((os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "").strip())
         if not has_secret and not effective_dry_run:
             write_log("INFO: SUPABASE_SECRET_KEY not set in .env yet; skipping cloud push (local preview updated).")
+            if warnings:
+                send_wechat_alert(
+                    "抓取/AI 异常（未推云端）",
+                    [f"**运行环境**：{run_env}", *warnings[:6]],
+                    level="WARN",
+                )
             return 0
 
         sync_args = ["--dry-run"] if effective_dry_run else []
-        code, _ = run_step("sync_to_supabase.py", sync_args)
+        code, sync_out = run_step("sync_to_supabase.py", sync_args)
         write_log(f"sync_to_supabase.py exited={code}")
+        if code != 0:
+            send_wechat_alert(
+                "Supabase 同步失败",
+                [
+                    f"**运行环境**：{run_env}",
+                    f"**退出码**：{code}",
+                    f"**最后日志**：{(sync_out.splitlines()[-1][:180] if sync_out else '无')}",
+                ],
+            )
+        elif warnings:
+            send_wechat_alert(
+                "发现软故障/AI 翻译告警",
+                [
+                    f"**运行环境**：{run_env}",
+                    "同步任务虽未崩溃，但检测到以下异常：",
+                    *warnings[:6],
+                ],
+                level="WARN",
+            )
         return code
+    except Exception as exc:
+        write_log(f"UNHANDLED ERROR: {exc}")
+        send_wechat_alert("同步流程未预期崩溃", [f"**异常**：{exc.__class__.__name__}: {str(exc)[:180]}"])
+        return 1
     finally:
         release_lock()
 

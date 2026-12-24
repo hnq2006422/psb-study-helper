@@ -10,6 +10,8 @@ from pathlib import Path
 
 import requests
 
+from alert_notify import send_wechat_alert
+
 BASE_DIR = Path(__file__).resolve().parent
 
 
@@ -55,11 +57,12 @@ def main() -> int:
 
     secret = (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
     if not dry_run and not secret:
-        print(
-            "[ERROR] Missing SUPABASE_SECRET_KEY in Apify Actor Environment Variables. "
-            "Add it as a Secret in Actor Settings before running live sync.",
-            file=sys.stderr,
+        msg = (
+            "Missing SUPABASE_SECRET_KEY in Apify Actor Environment Variables. "
+            "Add it as a Secret in Actor Settings before running live sync."
         )
+        print(f"[ERROR] {msg}", file=sys.stderr)
+        send_wechat_alert("Apify 缺少 Supabase 密钥", [msg])
         return 1
 
     cmd = [sys.executable, str(BASE_DIR / "run_sync.py")]
