@@ -15,6 +15,7 @@ COPY sources_config.json ./
 COPY crawl_psb_notices.py ./
 COPY sync_prepare.py ./
 COPY sync_to_supabase.py ./
+COPY alert_notify.py ./
 COPY run_sync.py ./
 COPY apify_entry.py ./
 
