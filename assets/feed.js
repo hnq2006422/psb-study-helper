@@ -95,9 +95,9 @@ function newsStatus(){
  }
  const meta=window.newsSyncMeta
  if(!meta||!meta.lastCheckedAt)return ''
- const todayNew=guides.filter(g=>articleSchool(g)===currentSchool()&&isTodayNew(g)).length
+ const recentNew=guides.filter(g=>articleSchool(g)===currentSchool()&&isRecentNew(g)).length
  return '<div class="cloud-status sync-bar" role="status"><span>'+L('云端更新于 ','Cloud synced ')+escapeHTML(formatSyncTime(meta.lastCheckedAt))+
-  ' · '+(todayNew?'<strong class="sync-new">'+L('今日新增 '+todayNew+' 条',todayNew+' new today')+'</strong>':L('暂无新公告','Up to date'))+
+  ' · '+(recentNew?'<strong class="sync-new">'+L('近3天新增 '+recentNew+' 条',recentNew+' new (3d)')+'</strong>':L('近3天暂无新增','No new in 3d'))+
   '</span>'+btn('feed:retry',L('刷新','Refresh'))+'</div>'
 }
 function readEn(en){

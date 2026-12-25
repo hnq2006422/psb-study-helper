@@ -136,11 +136,23 @@ function showSources(){
  sheet(L('资讯来源说明','Notice Sources'),'<div class="source-group"><h3>'+icon('University',20)+L('双校官网直接同步','Synced from Official School Websites')+'</h3><p>'+L('资讯页按学校官网分为「PSB 官网」（官方公告板、学生资源、校园生活 3 大官方板块）与「UON 官网（仅新加坡校区）」（日程与校历、学业与办事、校园生活 3 大官方板块），栏目直接照抄官网原有板块结构。','News is grouped into PSB Official (Notice Board, Resources, Campus Life) and UON Official SG (Dates & Cal, Study & Forms, Campus Life), matching each school website\'s original sections.')+'</p></div>'+
  '<p class="source-note">'+L('两条校区搬迁公告内置在应用中，其余通知与常驻指南由云端定时同步。请点击文章底部“查看官方原文”确认最新详情。','Two campus relocation guides are built in; all other notices and permanent resources sync automatically from cloud. Tap "Open Official Page" inside any article for complete details.')+'</p>'+btn('close',L('知道了','Got it'),'action'))
 }
-function sgToday(){return new Date(Date.now()+8*3600000).toISOString().slice(0,10)}
-function isTodayNew(g){return !!(g&&g.addedAt&&String(g.addedAt).slice(0,10)===sgToday())}
+const NEW_WINDOW_MS=3*86400000
+function addedTimeMs(g){
+ const raw=String(g&&g.addedAt||'').trim()
+ if(!raw)return 0
+ const normalized=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw+'T00:00:00+08:00':raw
+ const ms=Date.parse(normalized)
+ return Number.isFinite(ms)?ms:0
+}
+function isRecentNew(g){
+ const ts=addedTimeMs(g)
+ if(!ts)return false
+ const age=Date.now()-ts
+ return age>=-3600000&&age<NEW_WINDOW_MS
+}
 function tags(g){
  const v=articleView(g)
- const newBadge=isTodayNew(g)?'<span class="guide-new">'+L('今日新增','NEW')+'</span>':''
+ const newBadge=isRecentNew(g)?'<span class="guide-new">'+L('近3天新增','NEW')+'</span>':''
  return '<span class="guide-meta">'+newBadge+'<span class="guide-tag">'+schoolSectionName(g)+'</span><span class="guide-key">'+v.tag+'</span><small>'+(v.date||'')+'</small></span>'
 }
 function guideLink(g,detail=false){
@@ -172,11 +184,16 @@ function feedCards(){
   const v=articleView(g)
   return matchKind&&norm([schCfg.name,schView.name,sec,schView.filters[g.kind]||'',g.title,v.title,g.summary,v.summary,g.tag,v.tag,g.source,g.note,v.note,...g.points,...v.points].join(' ')).includes(q)
  })
- items.sort((a,b)=>Number(isTodayNew(b))-Number(isTodayNew(a)))
+ items.sort((a,b)=>{
+  const na=isRecentNew(a),nb=isRecentNew(b)
+  if(na!==nb)return Number(nb)-Number(na)
+  if(na)return addedTimeMs(b)-addedTimeMs(a)
+  return 0
+ })
  const hidden=items.filter(isHidden)
  const cards=items.filter(g=>!isHidden(g)).map(g=>{
   const i=guides.indexOf(g),v=articleView(g)
-  return '<article class="guide-card" data-sch="'+articleSchool(g)+'" data-new="'+(isTodayNew(g)?'1':'0')+'">'+btn('feed:read'+i,
+  return '<article class="guide-card" data-sch="'+articleSchool(g)+'" data-new="'+(isRecentNew(g)?'1':'0')+'">'+btn('feed:read'+i,
    '<span class="guide-copy">'+tags(g)+'<b>'+v.title+'</b><span class="guide-summary">'+v.summary+'</span></span>','guide-read')+
    '<div class="guide-foot"><span>'+icon('University',16)+v.source+'</span>'+(g.public?btn('feed:hide'+i,L('隐藏','Hide'),'hide-post','aria-label="'+L('隐藏','Hide')+' · '+v.title+'"'):'')+guideLink(g)+'</div></article>'
  }).join('')

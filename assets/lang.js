@@ -1,7 +1,7 @@
 'use strict'
 
-const APP_VERSION='0.5.6'
-const APP_VERSION_CODE=29
+const APP_VERSION='0.5.7'
+const APP_VERSION_CODE=30
 const LATEST_APK_URL='https://rgkjdnyvkpcrylaqfjgl.supabase.co/storage/v1/object/public/releases/PSB-Assistant-latest.apk'
 const GITHUB_URL='https://github.com/hnq2006422/psb-study-helper'
 const DOWNLOAD_PAGE_URL='https://hnq2006422.github.io/psb-study-helper/'
