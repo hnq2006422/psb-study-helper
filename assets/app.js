@@ -28,6 +28,38 @@ function toast(text){
  byId('feedback').textContent=text
  timer=setTimeout(()=>byId('feedback').textContent='',2000)
 }
+const DIAG_KEY='psb_diag_v1'
+function readDiag(){
+ try{const a=JSON.parse(localStorage.getItem(DIAG_KEY)||'[]');return Array.isArray(a)?a:[]}catch{return []}
+}
+function recordDiag(tag,detail){
+ try{
+  const clean=String(detail||'').replace(/https?:\/\/[^\s?#]+\?[^\s]*/g,'[url]').replace(/\s+/g,' ').trim().slice(0,140)
+  const d=new Date(),ts=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
+  const list=readDiag()
+  list.push('['+ts+'] '+String(tag||'err')+': '+(clean||'unknown'))
+  localStorage.setItem(DIAG_KEY,JSON.stringify(list.slice(-15)))
+ }catch{}
+}
+window.recordDiag=recordDiag
+window.addEventListener('error',e=>recordDiag('js',e.message||(e.target&&e.target.tagName)||'runtime'))
+window.addEventListener('unhandledrejection',e=>recordDiag('promise',(e.reason&&(e.reason.message||e.reason))||'rejected'))
+function buildDiagReport(){
+ const logs=readDiag()
+ const syncTime=window.newsSyncMeta&&window.newsSyncMeta.lastCheckedAt?formatSyncTime(window.newsSyncMeta.lastCheckedAt):'none'
+ const lines=[
+  'PSB 助手诊断信息 / Diagnostics',
+  '版本: V'+APP_VERSION+' (code '+APP_VERSION_CODE+')',
+  '语言/主题: '+(isEn()?'en':'zh')+' / '+(state.dark?'dark':'light'),
+  '屏幕: '+window.innerWidth+'x'+window.innerHeight,
+  '时间: '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',
+  '资讯状态: '+(newsLoadStatus||'ok')+' | 上次同步: '+syncTime+' | 条数: '+guides.length,
+  '更新状态: '+(releaseLoadStatus||'idle'),
+  '最近异常 ('+logs.length+'):',
+  ...(logs.length?logs.map(l=>'- '+l):['- 无 / None'])
+ ]
+ return lines.join('\n')
+}
 function persist(update){
  const next={...state,...update}
  try{
@@ -92,9 +124,10 @@ function row(action,i,n,s='',tail=''){
  return btn(action,icon(i)+escapeHTML(n)+'<small>'+escapeHTML(s)+'</small>'+(tail||icon(action.startsWith('link:')?'ArrowUpRight':'ChevronRight',18)),'row')
 }
 function home(){
- return '<div class="home-top">'+btn('search',icon('Search',19)+L('搜索学校服务、资讯和生活服务','Search services, news & campus life'),'search')+'</div>'+
- '<section class="card access"><div class="quick">'+systems.map(r=>{const [id,i,n]=localizeRecord(r);return btn(go(id),'<div class="tile">'+icon(i,25)+'</div>'+n,'item')}).join('')+'</div>'+
- '<div class="life">'+lifeItems.map(r=>{const [id,i,n]=localizeRecord(r);return btn(id,icon(i,19)+n,'entry')}).join('')+'</div></section>'+
+ return '<div class="home-sec">'+L('学习工具','STUDY TOOLS')+'</div>'+
+ '<div class="tool-grid">'+systems.map((r,idx)=>{const [id,i,n]=localizeRecord(r);return btn(go(id),'<span class="tool-ic'+(idx===0?' hero':'')+'">'+icon(i,21)+'</span><b>'+n+'</b>','tool-card')}).join('')+'</div>'+
+ '<div class="home-sec">'+L('校园生活','CAMPUS LIFE')+'</div>'+
+ '<div class="life-grid">'+lifeItems.map(r=>{const [id,i,n]=localizeRecord(r);return btn(id,'<span class="life-ic">'+icon(i,20)+'</span><b>'+n+'</b>','life-card')}).join('')+'</div>'+
  '<section class="planner card" id="planner" aria-label="'+L('任务日历','Task Calendar')+'">'+plannerView()+'</section>'
 }
 
@@ -357,7 +390,16 @@ function settingsPage(key){
  if(key==='privacy')return isEn()
   ? `<div class="article card"><h2>Local Storage</h2><p>Calendar tasks, favorites, likes, custom restaurants and photos, dark mode, language choice, hidden notices, and section/notification preferences stay in your local app directory. Search queries remain in memory and no browsing history is logged.</p><h2>School News & Updates</h2><p>When online, published notices and the public release version manifest are fetched from Supabase and cached locally without uploading personal data. Section filters and hidden notices only affect this device. Clearing cache keeps your tasks, favorites, restaurants, and preferences.</p><h2>External Services</h2><p>Canvas and Student Email prefer the installed Canvas Student and Outlook apps and fall back to web pages. School portals, rental sites, official agencies, and map links open in external apps or browsers subject to their own privacy policies.</p><h2>Permissions & Data Removal</h2><p>Only photos you select are processed locally. The app never collects school passwords, IDs, or payment details. Uninstalling or clearing app data removes local records.</p></div>`
   : `<div class="article card"><h2>本机保存</h2><p>日历任务、收藏、点赞、自己添加的餐厅与所选图片、深色模式、语言偏好、隐藏的资讯、资讯类别和通知偏好保存在本机应用目录。搜索词仅在当前页面使用。应用不记录浏览历史。</p><h2>学校资讯与更新</h2><p>联网时从 Supabase 读取已发布的学校资讯以及公开的最新版本信息（不上传任何个人数据），并在本机缓存。资讯类别和已隐藏的公告只在这台设备上生效。清理缓存不会清除偏好，也不会上传日历、收藏或餐厅记录。</p><h2>外部服务</h2><p>Canvas 和学生邮箱优先打开已安装的 Canvas Student 和 Outlook，无法启动时打开对应学校网页。点击学校系统、租房平台、机构网站或地图后，由手机浏览器或相应应用打开。地图导航会向地图服务传递餐厅地址。外部服务执行各自的隐私政策。</p><h2>权限与清理</h2><p>应用仅处理你主动选择的图片，不收集学校密码、证件、银行卡或支付信息。清理缓存保留日历任务、收藏、餐厅及偏好。清除应用数据或卸载会移除本版本机资料。</p></div>`
- return '<div class="article card"><h2>'+L('PSB 助手','PSB Helper')+'</h2><p>'+L('版本 ','Version ')+APP_VERSION+'</p><p>'+L('面向新加坡 PSB Academy 与 University of Newcastle 学生的免费双语工具。由独立开发者制作，非学校官方应用。','Free bilingual helper app for PSB Academy and University of Newcastle students in Singapore. Built independently, not an official university app.')+'</p><p>'+L('课程和办理要求以学校发布的信息为准。','Always refer to official school communications for academic and administrative rules.')+'</p><h2>'+L('图标许可','Icon License')+'</h2><small>'+escapeHTML(LICENSE)+'</small></div>'
+ const diagLogs=readDiag()
+ return '<div class="article card"><h2>'+L('PSB 助手','PSB Helper')+'</h2><p>'+L('版本 ','Version ')+APP_VERSION+'</p><p>'+L('面向新加坡 PSB Academy 与 University of Newcastle 学生的免费双语工具。由独立开发者制作，非学校官方应用。','Free bilingual helper app for PSB Academy and University of Newcastle students in Singapore. Built independently, not an official university app.')+'</p><p>'+L('课程和办理要求以学校发布的信息为准。','Always refer to official school communications for academic and administrative rules.')+'</p></div>'+
+  '<div class="article card diag-card"><h2>'+L('问题反馈与诊断','Diagnostics & Feedback')+'</h2><p>'+L('仅记录版本、屏幕尺寸、同步状态及最近 15 条异常摘要，不含日历任务、照片或搜索记录。','Records only app version, screen size, sync status, and up to 15 recent error summaries — never tasks, photos, or searches.')+'</p>'+
+  '<p class="diag-count">'+L('当前记录异常：'+diagLogs.length+' 条','Recorded errors: '+diagLogs.length)+'</p>'+
+  '<div class="update-actions">'+
+  btn('diag:copy',icon('Share2',17)+L('复制诊断信息','Copy Diagnostics'),'action')+
+  btn('diag:issue',icon('ArrowUpRight',17)+L('去 GitHub 反馈问题','Report Issue on GitHub'),'cancel')+
+  (diagLogs.length?btn('diag:clear',L('清空异常记录','Clear Error Log'),'cancel'):'')+
+  '</div></div>'+
+  '<div class="article card diag-card"><h2>'+L('图标许可','Icon License')+'</h2><small>'+escapeHTML(LICENSE)+'</small></div>'
 }
 const back=()=>btn('back',icon('ArrowLeft',24),'back','aria-label="'+L('返回','Back')+'"')
 function pageContent(page){
@@ -388,8 +430,9 @@ function render(){
  const {page,scroll}=current()
  const [title,content,cls='']=pageContent(page)
  const logo=page===0?'<div class="mark">'+icon('GraduationCap',24)+'</div>':''
+ const homeBadge=page===0?'<span class="school-pill">PSB · UON</span>':''
  const header=page==='search'?'<div class="toolbar">'+back()+searchBox()+'</div>':
-  '<header class="head">'+(stack.length>1?back():logo)+'<h1>'+title+'</h1>'+(page===1?schoolHead():newsHead(page))+'</header>'
+  '<header class="head">'+(stack.length>1?back():logo)+'<h1>'+title+'</h1>'+homeBadge+(page===1?schoolHead():newsHead(page))+'</header>'
  const nav='<nav class="nav">'+tabs.map(([i,n],j)=>btn('tab:'+j,'<i>'+icon(i,23)+'</i>'+L(n,EN_DATA.tabs[j]),'tab'+(j===stack[0].page?' sel':''))).join('')+'</nav>'
  document.documentElement.lang=isEn()?'en':'zh-CN'
  document.title=L('PSB 助手','PSB Helper')
@@ -491,6 +534,11 @@ app.onclick=event=>{
   case 'update':
    if(id==='check')checkAppUpdate(false)
    else if(id==='download')Phone.open((latestRelease&&latestRelease.downloadPageUrl)||DOWNLOAD_PAGE_URL)
+   break
+  case 'diag':
+   if(id==='copy')copyText(buildDiagReport(),L('已复制诊断信息，粘贴发给开发者即可','Diagnostics copied — paste when reporting'))
+   else if(id==='issue')Phone.open(GITHUB_URL+'/issues')
+   else if(id==='clear'){try{localStorage.removeItem(DIAG_KEY)}catch{};remember();render();toast(L('已清空异常记录','Error log cleared'))}
    break
   case 'clean':goBack();Phone.clearCache();break
   case 'add':photoData='';push(action);break

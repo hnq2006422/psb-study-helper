@@ -36,14 +36,15 @@ function plannerView(){
  const tasks=state.tasks[key]||[]
  const heading=isEn()?((key===today?'Today · ':'')+EN_DATA.months[month]+' '+planDate.getDate()):((key===today?'今天 · ':'')+(month+1)+'月'+planDate.getDate()+'日')
  const monthTitle=isEn()?(EN_DATA.months[month]+' '+year):(year+'年'+(month+1)+'月')
+ const agenda=tasks.length
+  ?'<div class="agenda"><h3>'+heading+'</h3>'+btn('plan-add',icon('Plus',17)+L('添加任务','Add Task'),'new-task')+'</div>'+tasks.map(taskRow).join('')
+  :'<div class="agenda-empty"><div class="empty-copy"><b>'+(key===today?L('今日暂无待办','No tasks today'):L('该日暂无待办','No tasks planned'))+'</b><span>'+L('点任意日期添加计划','Tap any day to add a task')+'</span></div>'+btn('plan-add',icon('Plus',16)+L('添加任务','Add Task'),'empty-add')+'</div>'
  return '<div class="month-bar"><h2>'+monthTitle+'</h2>'+
   btn('plan-today','<span>'+L('回到今天','Today')+'</span>','jump-today')+
   btn('plan-month:-1',icon('ChevronRight',20),'prev','aria-label="'+L('上个月','Previous month')+'"')+
   btn('plan-month:1',icon('ChevronRight',20),'','aria-label="'+L('下个月','Next month')+'"')+'</div>'+
   '<div class="month-grid">'+plannerWeekdays().map(w=>'<small>'+w+'</small>').join('')+
-  '<span></span>'.repeat(offset)+cells.join('')+'</div>'+
-  '<div class="agenda"><h3>'+heading+'</h3>'+btn('plan-add',icon('Plus',17)+L('添加任务','Add Task'),'new-task')+'</div>'+
-  tasks.map(taskRow).join('')
+  '<span></span>'.repeat(offset)+cells.join('')+'</div>'+agenda
 }
 
 function updatePlanner(reveal=false){

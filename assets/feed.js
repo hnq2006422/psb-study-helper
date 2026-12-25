@@ -72,8 +72,9 @@ async function checkAppUpdate(silent=false){
   if(!silent){
    toast(hasAppUpdate()?L('发现新版本 V'+latestRelease.latestVersion,'New version V'+latestRelease.latestVersion+' available'):L('当前已是最新版本','You are up to date'))
   }
- }catch{
+ }catch(err){
   releaseLoadStatus='error'
+  if(window.recordDiag)window.recordDiag('update',(err&&err.message)||'check failed')
   if(!silent)toast(L('检查更新失败，请稍后重试','Update check failed. Please retry'))
  }
  refreshUpdateUI()
@@ -165,7 +166,10 @@ async function refreshSchoolNews(force=false){
   lastNewsFetch=Date.now()
   try{Phone.cacheNews(JSON.stringify(rows))}catch{}
   if(force)toast(L('已刷新云端最新资讯','Cloud notices refreshed'))
- }catch{newsLoadStatus='error'}
+ }catch(err){
+  newsLoadStatus='error'
+  if(window.recordDiag)window.recordDiag('news',(err&&err.message)||'fetch failed')
+ }
  updateNews()
 }
 function startNews(){
